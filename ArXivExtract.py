@@ -1,36 +1,55 @@
 import requests
 import feedparser
+from datetime import datetime
+from time import mktime
 
-# Base api query url
-base_url = 'http://export.arxiv.org/api/query?'
+def arxivExtract():
+    '''renvoie une liste de dictionnaire des papiers de recherche sur
+    l'IA, le computer vision et le machine learning issue de arXiv.org'''
+    # Base api query url
+    base_url = 'http://export.arxiv.org/api/query?'
 
-#Paramètres de recherche
-    ## catégories : AI, computer vision or machine learning
-query_cat='search_query=cat:cs.AI+OR+cat:cs.CV+OR+cat:cs.LG'
-    ##start et max
-query_param='&start=0&max_results=2'
-    ## sort by submittedDate descending
-query_sort='&sortBy=submittedDate&sortOrder=descending'
+    #Paramètres de recherche
+        ## catégories : AI, computer vision or machine learning
+    query_cat='search_query=cat:cs.AI+OR+cat:cs.CV+OR+cat:cs.LG'
+        ##start et max
+    query_param='&start=0&max_results=2'
+        ## sort by submittedDate descending
+    query_sort='&sortBy=submittedDate&sortOrder=descending'
 
-#construction de l'url de la requête
-url=base_url+query_cat+query_param+query_sort
+    #construction de l'url de la requête
+    url=base_url+query_cat+query_param+query_sort
 
-# effectuer la requete avec le package requests
-r = requests.get(url)
+    # effectuer la requete avec le package requests
+    r = requests.get(url)
 
-#afficher l'url et la réponse (format Atom) pour debugging
-print(url)
-#print(r.text)
+    #afficher l'url et la réponse (format Atom) pour debugging
+    #print(url)
+    #print(r.text)
 
-#parsing avec le package feedparser
-feed = feedparser.parse(r.content)
+    #parsing avec le package feedparser
+    feed = feedparser.parse(r.content)
 
-# Afficher les titres des articles
-for entry in feed.entries:
-    print(f"Id: {entry.id}")
-    print(f"Title: {entry.title}")
-    #print(f"Catégorie(s): {entry.category term}")
-    print(f"date publication:{entry.published}")
-    print(f"date maj:{entry.updated}")
-    print(f"Authors: {', '.join(author.name for author in entry.authors)}")
-    print(f"Summary: {entry.summary[:500]}...")  # Afficher un extrait du résumé
+    return feed.entries
+
+
+def printFeed(feed):
+    '''print les différentes infos de chaque document de la feed en argument'''
+    for entry in feed:
+        print(entry)
+        print(f"Id : {entry.id}")
+        print(f"Title : {entry.title}")
+        print(f"Publication Date : {entry.published}")
+        publishedDate= datetime.fromtimestamp(mktime(entry.published_parsed))
+        print(f"Publication Date (format Date) : {publishedDate}")
+        print(f"Update Date : {entry.updated}")
+        updateDate=datetime.fromtimestamp(mktime(entry.updated_parsed))
+        print(f"Update Date (format Date) : {updateDate}")
+        print(f"Authors : {', '.join(author.name for author in entry.authors)}")
+        print(f"Primary Category : { entry.arxiv_primary_category['term']}")
+        print(f"Secondary Categories : {', '.join(cat['term'] for cat in entry.tags)}")
+        print(f"Summary : {entry.summary[:100]}...")  #extrait du résumé
+
+
+#test pour debugging
+#printFeed(arxivExtract())
