@@ -6,7 +6,8 @@ from time import mktime
 def arxivExtract():
     '''renvoie une liste de dictionnaire des papiers de recherche sur
     l'IA, le computer vision et le machine learning issue de arXiv.org'''
-    # Base api query url
+
+    # base de l'url pour la requete
     base_url = 'http://export.arxiv.org/api/query?'
 
     #Paramètres de recherche
@@ -22,10 +23,6 @@ def arxivExtract():
 
     # effectuer la requete avec le package requests
     r = requests.get(url)
-
-    #afficher l'url et la réponse (format Atom) pour debugging
-    #print(url)
-    #print(r.text)
 
     #parsing avec le package feedparser
     feed = feedparser.parse(r.content)
@@ -51,5 +48,6 @@ def printFeed(feed):
         print(f"Summary : {entry.summary[:100]}...")  #extrait du résumé
 
 
-#test pour debugging
-#printFeed(arxivExtract())
+if __name__ == "__main__":
+    print(arxivExtract())
+    printFeed(arxivExtract())
