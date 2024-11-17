@@ -7,7 +7,7 @@ def arxivExtract():
     '''renvoie une liste de dictionnaire des papiers de recherche sur
     l'IA, le computer vision et le machine learning issue de arXiv.org'''
 
-    # base de l'url pour la requete
+    #Base de l'url pour la requete
     base_url = 'http://export.arxiv.org/api/query?'
 
     #Paramètres de recherche

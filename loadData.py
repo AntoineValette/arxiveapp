@@ -6,17 +6,17 @@ import os
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
 
-#Supprimez le fichier de base de données s'il existe déjà
+#suppression le fichier de base de données s'il existe déjà
 if os.path.exists("AI.db"):
     os.remove("AI.db")
 
-# Connexion à la base de données SQLite
+#connexion à la base de données SQLite
 engine = create_engine('sqlite:///AI.db', echo=True)
 
 #création de la base (si elle n'existe pas)
 Base.metadata.create_all(engine)
 
-# Créer une session
+#création une session
 Session = sessionmaker(bind=engine)
 session = Session()
 
@@ -37,7 +37,6 @@ for doc in ArXivExtract.arxivExtract():
                      Categories=categories,
                      Summary=doc['summary']
                      )
-                    # Primary_Category = doc["category"],
 
     session.add(document)
 
