@@ -10,6 +10,7 @@ from script_categories import getValidCategories
 
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
+from sqlalchemy import or_
 
 #connexion à la base de données SQLite
 engine = create_engine('sqlite:///AI.db', echo=True)
@@ -156,7 +157,62 @@ def get_articles(page: int = 1, per_page: int = 10, category: str = None):
         "total_articles": nbArticles,
         "current_page": page,
         "per_page": per_page,
+        "categories": category,
         "total_pages": (nbArticles + per_page - 1) // per_page,  # calcul le nombre total de pages
+        "articles": articles_list,
+    }
+
+@app.get("/articles2/")
+@manageErrors
+@checkPages
+def get_articles2(page: int = 1, per_page: int = 10, category: str = None):
+    """Retourne les articles avec pagination :
+    - page : numéro de la page (1 par défaut)
+    - per_page : nombre d'articles par page (10 par défaut)
+    - category : catégorie(s) à filtrer (facultatif, séparées par des virgules)
+
+    Pour tester : http://127.0.0.1:8000/articles2/?page=5&per_page=10&category=cs.AI,cs.CV
+    """
+
+    if category:
+        # Si plusieurs catégories sont spécifiées, les séparer et les nettoyer
+        categories_list = [cat.strip() for cat in category.split(',')]
+
+        # Vérification que toutes les catégories sont valides
+        invalid_categories = [cat for cat in categories_list if cat not in validCategories]
+        if invalid_categories:
+            raise ValueError(f"category {category} invalid, try one of these : {validCategories}")
+        else :
+            # Filtrer sur les catégories spécifiées (ou dans l'une d'elles)
+            query = session.query(arXiv).filter(or_(*[arXiv.Categories.like(f"%{cat}%") for cat in categories_list]))
+    else :
+        query = session.query(arXiv) # Requête de base
+
+    # Pagination
+    nbArticles = query.count()
+    if nbArticles <= 0:
+        raise ValueError(f"No articles found for the specified page and filter. nbArticles = : {nbArticles}")
+    pageMax = (nbArticles + per_page - 1) // per_page  # Nombre total de pages
+    if page > pageMax:
+        raise ValueError(f"La page demandée est supérieure au nb de pages. Nb de pages : {pageMax}")
+
+    # Récupération des articles paginés
+    offset = (page - 1) * per_page
+    paginatedArticles = query.offset(offset).limit(per_page).all()
+
+    if not paginatedArticles: #just in case
+        raise ValueError("No articles found for the specified page and filter.")
+
+    # Utilisation de formatArticles pour structurer les articles
+    articles_list = formatArticles(paginatedArticles)
+
+    # Retourner les articles avec infos de pagination
+    return {
+        "total_articles": nbArticles,
+        "current_page": page,
+        "per_page": per_page,
+        "categories": category,
+        "total_pages": pageMax,  # Calcul du nombre total de pages
         "articles": articles_list,
     }
 
@@ -175,7 +231,7 @@ def get_articles_by_category(category: str,page: int = 1,per_page: int = 10):
 
     #verifier catégorie valide
     if category not in validCategories:
-        return {"message": f"category invalid, try one of these : {validCategories}"}
+        raise ValueError(f"category {category} invalid, try one of these : {validCategories}")
 
     #Recherche avec le filtre sur la catégorie
     query = session.query(arXiv).filter(arXiv.Categories.like(f"%{category}%")).order_by(arXiv.Id)
