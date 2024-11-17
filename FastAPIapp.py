@@ -1,7 +1,12 @@
 from fastapi import FastAPI
-from fastapi.responses import JSONResponse
+from fastapi import HTTPException
+
+import logging
+import functools
 import random
+
 from Modele_Table_ArXiv import arXiv
+
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
 
@@ -34,27 +39,39 @@ def formatArticles():
 #création app
 app = FastAPI()
 
-#création d'un décorateur pour gérer les execptions
-import functools
-def bddDown(f):
+# Configurer un logger pour enregistrer les erreurs
+logging.basicConfig(level=logging.ERROR)
+logger = logging.getLogger(__name__)
+
+
+def manageErrors(f):
+    """Decorateur pour gestion les exceptions dans les routes"""
     @functools.wraps(f)
-    def function(*args, **kwargs):  # Ajout de *args et **kwargs
+    def function(*args, **kwargs):
         try:
+            # Appeler la fonction originale
             return f(*args, **kwargs)
-        except ValueError:
-            return {"error": "PROBLEME"}
+        except Exception as e:
+            # Log de l'erreur pour diagnostic
+            logger.error(f"Erreur lors de l'exécution de {f.__name__} avec args={args}, kwargs={kwargs}. Détails : {e}")
+
+            # Lever une exception HTTP standard avec un message clair
+            raise HTTPException(
+                status_code=500,
+                detail=f"Une erreur interne s'est produite : {str(e)}"
+            )
     return function
 
 @app.get("/")
-@bddDown
+@manageErrors
 def root():
     """Retourne Hello World"""
-    if random.randint(0,100)>50 : #aléatoirement on génère une erreur pour simuler le fait que la BDD soit down
-        raise ValueError('db cassée')
+    if random.randint(0,100)>50 : #aléatoirement on génère une erreur pour simuler une erreur
+        raise ValueError("simulation d'une erreur")
     return 'hello world'
 
 @app.get("/articles")
-@bddDown
+@manageErrors
 def get_articles():
     """Retourne tous les articles en format JSON
     CONSEIL : télécharger une extension JSON Viewer sur le navigateur"""
@@ -64,17 +81,24 @@ def get_articles():
 
         # Vérifier si aucun article n'est trouvé
         if not articles:
-            return JSONResponse(content={"message": "No articles found."},status_code=200)
+            return {"message": "No articles found."}
 
-        # Retourner les articles en format JSON
-        return JSONResponse(content=articles, media_type="application/json")
+        # Retourner les articles
+        return {"articles": articles}
 
     except Exception as e:
         # Afficher les détails de l'erreur
-        return {"error": "PROBLEME | exception is : "}
+        return {"error": f"PROBLEME | exception is : {str(e)}"}
 
 @app.get("/count_articles")
-@bddDown
+@manageErrors
 def count_articles():
     """Retourne le nombre d'articles dans la base de données"""
     return {"count": session.query(arXiv).count()}
+
+@app.get("/art")
+@manageErrors
+def get_art():
+    """Retourne tous les articles en utilisant formatArticles pour structurer les données."""
+    articles = formatArticles()
+    return {"articles": articles}
