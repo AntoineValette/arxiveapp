@@ -71,9 +71,9 @@ def root():
         raise ValueError("simulation d'une erreur")
     return 'hello world'
 
-@app.get("/articles")
+@app.get("/articles_all")
 @manageErrors
-def get_articles():
+def get_articles_all():
     """Retourne tous les articles en format JSON
     CONSEIL : télécharger une extension JSON Viewer sur le navigateur"""
     #requête pour récupérer les articles
@@ -94,9 +94,9 @@ def count_articles():
     nbArticles=session.query(arXiv).count()
     return {"count": nbArticles}
 
-@app.get("/articles2")
+@app.get("/articles")
 @manageErrors
-def get_articles2(page: int = 1, per_page: int = 10, categories: str = None):
+def get_articles(page: int = 1, per_page: int = 10, categories: str = None):
     """Retourne les articles avec pagination et possibilité de filtrer par catégories :
     - page : numéro de la page (1 par défaut)
     - per_page : nombre d'articles par page (10 par défaut)
@@ -141,7 +141,7 @@ def get_articles2(page: int = 1, per_page: int = 10, categories: str = None):
 from sqlalchemy import func
 from sqlalchemy.orm import aliased
 
-@app.get("/articles_by_subcategory")
+@app.get("/articles_by_category")
 @manageErrors
 def get_articles_by_category():
     """Retourne le nombre d'articles par catégorie"""
