@@ -14,7 +14,7 @@ def arxivExtract():
         ## catégories : AI, computer vision or machine learning
     query_cat='search_query=cat:cs.AI+OR+cat:cs.CV+OR+cat:cs.LG'
         ##start et max
-    query_param='&start=0&max_results=2'
+    query_param='&start=0&max_results=20'
         ## sort by submittedDate descending
     query_sort='&sortBy=submittedDate&sortOrder=descending'
 

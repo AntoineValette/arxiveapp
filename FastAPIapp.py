@@ -1,14 +1,9 @@
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
-
-#création app
-app = FastAPI()
-
-
+import random
+from Modele_Table_ArXiv import arXiv
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
-
-from loadData import arXiv, Base
 
 # Connexion à la base de données SQLite
 engine = create_engine('sqlite:///AI.db', echo=True)
@@ -36,11 +31,30 @@ def formatArticles():
         })
     return articles_list
 
+#création app
+app = FastAPI()
+
+#création d'un décorateur pour gérer les execptions
+import functools
+def bddDown(f):
+    @functools.wraps(f)
+    def function(*args, **kwargs):  # Ajout de *args et **kwargs
+        try:
+            return f(*args, **kwargs)
+        except ValueError:
+            return {"error": "PROBLEME"}
+    return function
+
 @app.get("/")
+@bddDown
 def root():
+    """Retourne Hello World"""
+    if random.randint(0,100)>50 : #aléatoirement on génère une erreur pour simuler le fait que la BDD soit down
+        raise ValueError('db cassée')
     return 'hello world'
 
 @app.get("/articles")
+@bddDown
 def get_articles():
     """Retourne tous les articles en format JSON
     CONSEIL : télécharger une extension JSON Viewer sur le navigateur"""
@@ -60,6 +74,7 @@ def get_articles():
         return {"error": "PROBLEME | exception is : "}
 
 @app.get("/count_articles")
+@bddDown
 def count_articles():
-    """Retourne le nombre d'articles dans la base de données pour debug."""
+    """Retourne le nombre d'articles dans la base de données"""
     return {"count": session.query(arXiv).count()}
