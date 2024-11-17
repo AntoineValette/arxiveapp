@@ -16,10 +16,10 @@ Session = sessionmaker(bind=engine)
 session = Session()
 
 #affichage lisible pour les requêtes
-def formatArticles():
+def formatArticles(query):
     """Retourne une liste d'articles sous une forme structurée et propre."""
     articles_list = []
-    for article in session.query(arXiv).order_by(arXiv.Id):
+    for article in query:
         # Convertir les objets datetime en chaînes de caractères
         publication_date = article.Publication_Date_Date.strftime("%Y-%m-%d %H:%M:%S") if article.Publication_Date_Date else None
         update_date = article.Update_Date_Date.strftime("%Y-%m-%d %H:%M:%S") if article.Update_Date_Date else None
@@ -75,20 +75,16 @@ def root():
 def get_articles():
     """Retourne tous les articles en format JSON
     CONSEIL : télécharger une extension JSON Viewer sur le navigateur"""
-    try:
-        # Essayer de récupérer les articles
-        articles = formatArticles()
+    # Récupérer les articles
+    query=session.query(arXiv).order_by(arXiv.Id)
+    articles = formatArticles(query)
 
-        # Vérifier si aucun article n'est trouvé
-        if not articles:
-            return {"message": "No articles found."}
+    # Vérifier le cas où aucun article ne serait trouvé
+    if not articles:
+        return {"message": "No articles found."}
 
-        # Retourner les articles
-        return {"articles": articles}
-
-    except Exception as e:
-        # Afficher les détails de l'erreur
-        return {"error": f"PROBLEME | exception is : {str(e)}"}
+    # Retourner les articles
+    return {"articles": articles}
 
 @app.get("/count_articles")
 @manageErrors
@@ -96,9 +92,39 @@ def count_articles():
     """Retourne le nombre d'articles dans la base de données"""
     return {"count": session.query(arXiv).count()}
 
-@app.get("/art")
+@app.get("/articles2")
 @manageErrors
-def get_art():
-    """Retourne tous les articles en utilisant formatArticles pour structurer les données."""
-    articles = formatArticles()
-    return {"articles": articles}
+def get_articles2(page: int = 1, per_page: int = 10):
+    """Retourne les articles avec support de pagination.
+    page : numéro de la page (par défaut 1)
+    per_page : nombre d'articles par page (par défaut 10)
+
+    Pour tester : http://127.0.0.1:8000/articles2?page=2&per_page=3
+    """
+
+    # Calcul des limites pour la pagination
+    offset = (page - 1) * per_page
+
+    # Récupérer les articles paginés
+    total_articles = session.query(arXiv).count()  # Nombre total d'articles
+    query_paginated = (
+        session.query(arXiv)
+        .order_by(arXiv.Id)
+        .offset(offset)
+        .limit(per_page)
+        .all()
+    )
+    articles = formatArticles(query_paginated)
+
+    # Vérifier si aucun article n'est trouvé
+    if not articles:
+        return {"message": "No articles found for this page."}
+
+    # Retourner les articles avec métadonnées de pagination
+    return {
+        "total_articles": total_articles,
+        "current_page": page,
+        "per_page": per_page,
+        "total_pages": (total_articles + per_page - 1) // per_page,  # Calculer le nombre total de pages
+        "articles": articles,
+    }
