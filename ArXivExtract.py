@@ -29,7 +29,6 @@ def arxivExtract():
 
     return feed.entries
 
-
 def printSingleEntry(entry):
     '''print les différentes infos d'un unique document de la feed en argument'''
     print(entry)

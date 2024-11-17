@@ -6,10 +6,10 @@ import functools
 import random
 
 from Modele_Table_ArXiv import arXiv
+from script_categories import getValidCategories
 
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
-from sqlalchemy import func
 
 #connexion à la base de données SQLite
 engine = create_engine('sqlite:///AI.db', echo=True)
@@ -31,16 +31,17 @@ def formatArticles(query):
             "Publication_Date_Date": publication_date,
             "Update_Date": article.Update_Date,
             "Update_Date_Date": update_date,
-            "Authors": article.Authors,  # Assurez-vous qu'il est bien manipulé
+            "Authors": article.Authors,
             "Categories": article.Categories,  # Idem
             "Summary": article.Summary
         })
     return articles_list
 
+
 #création app
 app = FastAPI()
 
-#configurer un logger pour enregistrer les erreurs
+#logger pour enregistrer les erreurs
 logging.basicConfig(level=logging.ERROR)
 logger = logging.getLogger(__name__)
 
@@ -63,6 +64,21 @@ def manageErrors(f):
             )
     return function
 
+
+def checkPages(f):
+    """Décorateur pour gérer les exceptions des pages et nb d'items par page"""
+    @functools.wraps(f)
+    def wrapper(*args, page: int = 1, per_page: int = 10, **kwargs):
+        if page < 1 or per_page < 1:  # Vérification que page et per_page sont positifs
+            raise HTTPException(
+                status_code=422,
+                detail="Les paramètres 'page' et 'per_page' doivent être supérieurs ou égaux à 1."
+            )
+        #renvoie fonction d'origine avec les arguments validés
+        return f(*args, page=page, per_page=per_page, **kwargs)
+    return wrapper
+
+
 @app.get("/")
 @manageErrors
 def root():
@@ -71,10 +87,11 @@ def root():
         raise ValueError("simulation d'une erreur")
     return 'hello world'
 
-@app.get("/articles_all")
+
+@app.get("/articles/all")
 @manageErrors
 def get_articles_all():
-    """Retourne tous les articles en format JSON
+    """Retourne tous les articles sans pagination
     CONSEIL : télécharger une extension JSON Viewer sur le navigateur"""
     #requête pour récupérer les articles
     query=session.query(arXiv).order_by(arXiv.Id)
@@ -92,37 +109,42 @@ def get_articles_all():
 def count_articles():
     """Retourne le nombre d'articles dans la base de données"""
     nbArticles=session.query(arXiv).count()
-    return {"count": nbArticles}
+    return {"nb articles extraits de arXiv": nbArticles}
 
-@app.get("/articles")
+#on va chercher les catégories valides pour la suite
+validCategories=getValidCategories()
+
+@app.get("/articles/")
 @manageErrors
-def get_articles(page: int = 1, per_page: int = 10, categories: str = None):
-    """Retourne les articles avec pagination et possibilité de filtrer par catégories :
+@checkPages
+def get_articles(page: int = 1, per_page: int = 10, category: str = None):
+    """Retourne les articles avec pagination :
     - page : numéro de la page (1 par défaut)
     - per_page : nombre d'articles par page (10 par défaut)
-    - categories : filtre sur les catégories, sous forme de chaîne séparée par des virgules (optionnel)
+    - category : catégorie à filtrer (facultatif)
 
-    pour tester : http://127.0.0.1:8000/articles2?page=1&per_page=1&categories=cs.LG
+    Pour tester : http://127.0.0.1:8000/articles/?page=5&per_page=10&category=cs.AI
     """
 
-    #calcul un offset pour la pagination
-    offset = (page - 1) * per_page
+    # verifier catégorie valide
+    if category :
+        if category not in validCategories:
+            return {"message": f"category {category} invalid, try one of these : {validCategories}"}
+        else :
+            # Recherche avec le filtre sur la catégorie
+            query = session.query(arXiv).filter(arXiv.Categories.like(f"%{category}%")).order_by(arXiv.Id)
+    else :
+        query = session.query(arXiv).order_by(arXiv.Id)
 
-    #requête de base
-    query = session.query(arXiv).order_by(arXiv.Id)
-
-    #ajoute des filtres à la requête si besoin
-    if categories:
-        categories_list = [cat.strip() for cat in categories.split(',')]
-        query = query.filter(arXiv.Categories.in_(categories_list))
-
-    #compte nombre total d'articles après filtrage
+    # pagination
     nbArticles = query.count()
+    pageMax = (nbArticles + per_page - 1) // per_page  # Nombre total de pages
+    if page > pageMax:
+        raise ValueError("La page demandée est supérieure au nb de pages.")
 
-    #requête les articles avec filtres
+    # Récupération des articles paginés
+    offset = (page - 1) * per_page
     paginatedArticles = query.offset(offset).limit(per_page).all()
-
-    # Vérifier si aucun article n'est trouvé
     if not paginatedArticles:
         return {"message": "No articles found for the specified page and filter."}
 
@@ -134,16 +156,59 @@ def get_articles(page: int = 1, per_page: int = 10, categories: str = None):
         "total_articles": nbArticles,
         "current_page": page,
         "per_page": per_page,
-        "total_pages": (nbArticles + per_page - 1) // per_page,  #calcul le nombre total de pages
+        "total_pages": (nbArticles + per_page - 1) // per_page,  # calcul le nombre total de pages
         "articles": articles_list,
     }
 
-from sqlalchemy import func
-from sqlalchemy.orm import aliased
 
-@app.get("/articles_by_category")
+@app.get("/articles/{category}")
 @manageErrors
-def get_articles_by_category():
+@checkPages
+def get_articles_by_category(category: str,page: int = 1,per_page: int = 10):
+    """Retourne les articles avec pagination pour une catégorie spécifique :
+    - category : catégorie à filtrer (obligatoire dans l'URL)
+    - page : numéro de la page (1 par défaut)
+    - per_page : nombre d'articles par page (10 par défaut)
+
+    pour tester  : http://127.0.0.1:8000/articles/cs.AI?page=1&per_page=10
+    """
+
+    #verifier catégorie valide
+    if category not in validCategories:
+        return {"message": f"category invalid, try one of these : {validCategories}"}
+
+    #Recherche avec le filtre sur la catégorie
+    query = session.query(arXiv).filter(arXiv.Categories.like(f"%{category}%")).order_by(arXiv.Id)
+
+    #pagination
+    nbArticles = query.count()
+    pageMax = (nbArticles + per_page - 1) // per_page  # Nombre total de pages
+    if page > pageMax:
+        raise ValueError("La page demandée est supérieure au nb de pages.")
+
+    #Récupération des articles paginés
+    offset = (page - 1) * per_page
+    paginatedArticles = query.offset(offset).limit(per_page).all()
+    if not paginatedArticles:
+        return {"message": "No articles found for the specified page and filter."}
+
+    #Utilisation de formatArticles pour structurer les articles
+    articles_list = formatArticles(paginatedArticles)
+
+    #Retourner les articles avec infos de pagination
+    return {
+        "total_articles": nbArticles,
+        "current_page": page,
+        "per_page": per_page,
+        "categories": category,
+        "total_pages": pageMax,
+        "articles": articles_list,
+    }
+
+
+@app.get("/count_by_category")
+@manageErrors
+def count_by_category():
     """Retourne le nombre d'articles par catégorie"""
 
     #on récupère tous les articles avec leurs catégories sous forme de liste
@@ -155,20 +220,22 @@ def get_articles_by_category():
     #parcourir chaque article et ajouter les sous-catégories à un dictionnaire
     for article in articles:
         # Enlever les caractères indésirables avant de diviser les catégories
-        categories_str = article.Categories.replace("'", "").replace("[", "").replace("]", "")
+        categories_str = article.Categories.replace("'", "").replace("[", "").replace("]", "").replace(";", "")
         # Diviser les catégories par des virgules
         categories = categories_str.split(',')
 
         # Traiter chaque catégorie
         for category in categories:
             category = category.strip()  #enleve les espaces inutiles
-            if category in category_count:
-                category_count[category] += 1
-            else:
-                category_count[category] = 1
+            if category in validCategories:  # Vérifier si la catégorie est valide
+                if category in category_count:
+                    category_count[category] += 1
+                else:
+                    category_count[category] = 1
 
     # Formatage des résultats dans une liste de dictionnaires
     result = [{"category": category, "article_count": count} for category, count in category_count.items()]
 
     # Retourner les résultats
     return {"categories": result}
+
