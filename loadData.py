@@ -25,7 +25,7 @@ Base.metadata.create_all(engine)
 #ajout des infos à la base de données
 for article in ArXivExtract.feedToArticles(ArXivExtract.getFeed()):
     authors = str([",".join(str(value) for value in author.values()) for author in article.authors])
-    categories = article.primary_cat+str([(dcat['term']) for dcat in article.secondary_cat])
+    categories = str([(dcat['term']) for dcat in article.secondary_cat])
 
     document = arXiv(Id=article.id,
                      Title=article.title,
@@ -39,19 +39,29 @@ for article in ArXivExtract.feedToArticles(ArXivExtract.getFeed()):
 
 session.commit()
 
-'''
-# test
-resultats = session.query(arXiv).all() # Exécution de la requête SELECT *
-for document in resultats: # Affichage des résultats
-    s = f"Id : {document.Id}\n"
-    s += f"Title : {document.Title}\n"
-    s += f"Publication Date : {document.Publication_Date}\n"
-    s += f"Update Date : {document.Update_Date}\n"
-    s += f"Authors : {document.Authors}\n"
-    s += f"Primary Category : {document.Categories}\n"
-    s += f"Summary : {document.Summary}...\n"  # extrait du résumé
-    print(s)
-'''
+
+def formatArticles(query):
+    """Retourne une liste d'articles sous une forme structurée (JSON) et propre."""
+    articles_list = []
+    for article in query:
+        #convertir les objets datetime en chaînes de caractères
+        publication_date = article.Publication_Date.strftime("%Y-%m-%d %H:%M:%S") if article.Publication_Date else None
+        update_date = article.Update_Date.strftime("%Y-%m-%d %H:%M:%S") if article.Update_Date else None
+
+        articles_list.append({"Id": article.Id,
+            "Title": article.Title,
+            "Publication_Date": article.Publication_Date,
+            "Update_Date": article.Update_Date,
+            "Authors": article.Authors,
+            "Categories": article.Categories,
+            "Summary": article.Summary
+        })
+    return articles_list
+
+#test
+#query = session.query(arXiv).all() # Exécution de la requête SELECT *
+#for article in formatArticles(query):
+  #  print(article)
 
 # Fermeture de la session
 #session.close()

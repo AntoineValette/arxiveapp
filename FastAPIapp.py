@@ -12,32 +12,33 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
 from sqlalchemy import or_
 
+import loadData
+
 #connexion à la base de données SQLite
 engine = create_engine('sqlite:///AI.db', echo=True)
 Session = sessionmaker(bind=engine)
 session = Session()
 
+'''
 #affichage lisible pour les requêtes
 def formatArticles(query):
     """Retourne une liste d'articles sous une forme structurée et propre."""
     articles_list = []
     for article in query:
         #convertir les objets datetime en chaînes de caractères
-        publication_date = article.Publication_Date_Date.strftime("%Y-%m-%d %H:%M:%S") if article.Publication_Date_Date else None
-        update_date = article.Update_Date_Date.strftime("%Y-%m-%d %H:%M:%S") if article.Update_Date_Date else None
+        publication_date = article.Publication_Date.strftime("%Y-%m-%d %H:%M:%S") if article.Publication_Date else None
+        update_date = article.Update_Date.strftime("%Y-%m-%d %H:%M:%S") if article.Update_Date else None
 
         articles_list.append({"Id": article.Id,
             "Title": article.Title,
-            "Publication_Date": article.Publication_Date,
-            "Publication_Date_Date": publication_date,
-            "Update_Date": article.Update_Date,
-            "Update_Date_Date": update_date,
+            "Publication_Date": publication_date,
+            "Update_Date": update_date,
             "Authors": article.Authors,
             "Categories": article.Categories,  # Idem
             "Summary": article.Summary
         })
     return articles_list
-
+'''
 
 #création app
 app = FastAPI()
@@ -84,8 +85,6 @@ def checkPages(f):
 @manageErrors
 def root():
     """Retourne Hello World"""
-    if random.randint(0,100)>50 : #aléatoirement on génère une erreur pour simuler une erreur
-        raise ValueError("simulation d'une erreur")
     return 'hello world'
 
 
@@ -96,7 +95,7 @@ def get_articles_all():
     CONSEIL : télécharger une extension JSON Viewer sur le navigateur"""
     #requête pour récupérer les articles
     query=session.query(arXiv).order_by(arXiv.Id)
-    articles = formatArticles(query)
+    articles = loadData.formatArticles(query)
 
     #vérifie le cas où aucun article ne serait trouvé
     if not articles:
@@ -115,6 +114,8 @@ def count_articles():
 #on va chercher les catégories valides pour la suite
 validCategories=getValidCategories()
 
+
+'''
 @app.get("/articles/")
 @manageErrors
 @checkPages
@@ -161,7 +162,7 @@ def get_articles(page: int = 1, per_page: int = 10, category: str = None):
         "total_pages": (nbArticles + per_page - 1) // per_page,  # calcul le nombre total de pages
         "articles": articles_list,
     }
-
+'''
 @app.get("/articles2/")
 @manageErrors
 @checkPages
@@ -230,11 +231,19 @@ def get_articles_by_category(category: str,page: int = 1,per_page: int = 10):
     """
 
     #verifier catégorie valide
-    if category not in validCategories:
-        raise ValueError(f"category {category} invalid, try one of these : {validCategories}")
+    if category:
+        # Si plusieurs catégories sont spécifiées, les séparer et les nettoyer
+        categories_list = [cat.strip() for cat in category.split(',')]
 
-    #Recherche avec le filtre sur la catégorie
-    query = session.query(arXiv).filter(arXiv.Categories.like(f"%{category}%")).order_by(arXiv.Id)
+        # Vérification que toutes les catégories sont valides
+        invalid_categories = [cat for cat in categories_list if cat not in validCategories]
+        if invalid_categories:
+            raise ValueError(f"category {category} invalid, try one of these : {validCategories}")
+        else:
+            # Filtrer sur les catégories spécifiées (ou dans l'une d'elles)
+            query = session.query(arXiv).filter(or_(*[arXiv.Categories.like(f"%{cat}%") for cat in categories_list]))
+    else:
+        query = session.query(arXiv)  # Requête de base
 
     #pagination
     nbArticles = query.count()
@@ -264,7 +273,7 @@ def get_articles_by_category(category: str,page: int = 1,per_page: int = 10):
 
 @app.get("/count_by_category")
 @manageErrors
-def count_by_category():
+def count_by_category(page: int = 1,per_page: int = 10):
     """Retourne le nombre d'articles par catégorie"""
 
     #on récupère tous les articles avec leurs catégories sous forme de liste
@@ -294,4 +303,6 @@ def count_by_category():
 
     # Retourner les résultats
     return {"categories": result}
+
+
 

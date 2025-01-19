@@ -65,6 +65,6 @@ def printFeed(feed):
     [print(article) for article in articles]
 
 
-#if __name__ == "__main__":
+if __name__ == "__main__":
     #print(getFeed()[0])
-    #printFeed(getFeed())
+    printFeed(getFeed())
