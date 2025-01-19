@@ -1,0 +1,32 @@
+from datetime import datetime
+
+class Article:
+    def __init__(self, id,
+                 title=0,
+                 pub_date='1900-01-01 00:00:00',
+                 update_date='1900-01-01 00:00:00',
+                 authors="",
+                 primary_cat=0,
+                 secondary_cat="",
+                 summary=""):
+        self.id = id
+        self.title = title
+        self.pub_date = pub_date
+        self.update_date = update_date
+        self.authors = authors
+        self.primary_cat = primary_cat
+        self.secondary_cat = secondary_cat
+        self.summary = summary
+
+
+    def __str__(self):
+        '''Affiche les différentes infos d'un article'''
+        s = f"Id : {self.id}\n"
+        s += f"Title : {self.title}\n"
+        s += f"Publication Date : {self.pub_date}\n"
+        s += f"Update Date : {self.update_date}\n"
+        s += f"Authors : {', '.join(author.name for author in self.authors)}\n"
+        s += f"Primary Category : {self.primary_cat}\n"
+        s += f"Secondary Categories : {', '.join(cat['term'] for cat in self.secondary_cat)}\n"
+        s += f"Summary : {self.summary[:100]}...\n"  # extrait du résumé
+        return s
