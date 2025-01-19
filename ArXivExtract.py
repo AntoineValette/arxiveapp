@@ -3,9 +3,10 @@ import feedparser
 from datetime import datetime
 from time import mktime
 from Article import Article
+import re
 
 
-def arxivExtract():
+def getFeed():
     '''renvoie une liste de dictionnaire des papiers de recherche sur
     l'IA, le computer vision et le machine learning issue de arXiv.org'''
 
@@ -31,13 +32,18 @@ def arxivExtract():
 
     return feed.entries
 
+def feedToArticles(feed):
+    '''renvoie une liste d'articles contenue dans la feed'''
+    articles =[]
 
-
-def printFeed(feed):
-    '''print les différentes infos de chaque document de la feed en argument'''
     for entry in feed :
+        #transformation des dates
         publishedDate = datetime.fromtimestamp(mktime(entry.published_parsed))
         updateDate = datetime.fromtimestamp(mktime(entry.updated_parsed))
+        # traiter le résumé
+        summary = re.sub(r'\\[nrt]', ' ', entry.summary)  # remplace \n, \t, etc. par des espaces
+        summary = summary.replace("\\", "")  # supprime les barres obliques inverses
+        summary = re.sub(r'\s+', ' ', summary)  # remplace plusieurs espaces par un seul
 
         a = Article(entry.id,
                     entry.title,
@@ -46,11 +52,19 @@ def printFeed(feed):
                     entry.authors,
                     entry.arxiv_primary_category['term'],
                     entry.tags,
-                    entry.summary[:100])
-        print(a)
+                    entry.summary)
 
-'''
-if __name__ == "__main__":
-    #print(arxivExtract()[0])
-    printFeed(arxivExtract())
-'''
+        articles.append(a)
+
+    return articles
+
+
+def printFeed(feed):
+    '''print les différentes infos de chaque document de la feed en argument'''
+    articles=feedToArticles(feed)
+    [print(article) for article in articles]
+
+
+#if __name__ == "__main__":
+    #print(getFeed()[0])
+    #printFeed(getFeed())

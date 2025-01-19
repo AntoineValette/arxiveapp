@@ -18,7 +18,6 @@ class Article:
         self.secondary_cat = secondary_cat
         self.summary = summary
 
-
     def __str__(self):
         '''Affiche les différentes infos d'un article'''
         s = f"Id : {self.id}\n"
@@ -28,5 +27,5 @@ class Article:
         s += f"Authors : {', '.join(author.name for author in self.authors)}\n"
         s += f"Primary Category : {self.primary_cat}\n"
         s += f"Secondary Categories : {', '.join(cat['term'] for cat in self.secondary_cat)}\n"
-        s += f"Summary : {self.summary[:100]}...\n"  # extrait du résumé
+        s += f"Summary : {self.summary[:500]}...\n"  # extrait du résumé
         return s

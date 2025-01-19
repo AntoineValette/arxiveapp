@@ -9,10 +9,8 @@ class arXiv(Base):
     __tablename__ = 'arXiv'
     Id = Column(String, primary_key=True)
     Title = Column(String)
-    Publication_Date= Column(String)
-    Publication_Date_Date= Column(DateTime)
-    Update_Date = Column(String)
-    Update_Date_Date= Column(DateTime)
+    Publication_Date= Column(DateTime)
+    Update_Date= Column(DateTime)
     Authors = Column(String)
     Categories= Column(String)
     Summary = Column(String)

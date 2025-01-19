@@ -1,7 +1,5 @@
 import ArXivExtract
 from Modele_Table_ArXiv import arXiv, Base
-from datetime import datetime
-from time import mktime
 import os
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
@@ -24,30 +22,41 @@ session = Session()
 #création de la base
 Base.metadata.create_all(engine)
 
-#ajout des infos à la base git
-for doc in ArXivExtract.arxivExtract():
-    authors = str([",".join(str(value) for value in author.values()) for author in doc["authors"]])
-    categories=str([(dcat['term']) for dcat in doc["tags"]])
+#ajout des infos à la base de données
+for article in ArXivExtract.feedToArticles(ArXivExtract.getFeed()):
+    authors = str([",".join(str(value) for value in author.values()) for author in article.authors])
+    categories = article.primary_cat+str([(dcat['term']) for dcat in article.secondary_cat])
 
-    #traiter le résumé
-    summary = doc.summary
-    summary = re.sub(r'\\[nrt]', ' ', summary)  #remplace \n, \t, etc. par des espaces
-    summary = summary.replace("\\", "")  #supprime les barres obliques inverses
-    summary = re.sub(r'\s+', ' ', summary)  #remplace plusieurs espaces par un seul
-
-    document = arXiv(Id=doc["id"],
-                     Title=doc["title"],
-                     Publication_Date=doc["published"],
-                     Publication_Date_Date = datetime.fromtimestamp(mktime(doc["published_parsed"])),
-                     Update_Date=doc["updated"],
-                     Update_Date_Date=datetime.fromtimestamp(mktime(doc["updated_parsed"])),
+    document = arXiv(Id=article.id,
+                     Title=article.title,
+                     Publication_Date=article.pub_date,
+                     Update_Date=article.update_date,
                      Authors=authors,
                      Categories=categories,
-                     Summary=summary
+                     Summary=article.summary
                      )
-
     session.add(document)
 
 session.commit()
+
+'''
+# test
+resultats = session.query(arXiv).all() # Exécution de la requête SELECT *
+for document in resultats: # Affichage des résultats
+    s = f"Id : {document.Id}\n"
+    s += f"Title : {document.Title}\n"
+    s += f"Publication Date : {document.Publication_Date}\n"
+    s += f"Update Date : {document.Update_Date}\n"
+    s += f"Authors : {document.Authors}\n"
+    s += f"Primary Category : {document.Categories}\n"
+    s += f"Summary : {document.Summary}...\n"  # extrait du résumé
+    print(s)
+'''
+
+# Fermeture de la session
+#session.close()
+
+
+
 
 
