@@ -29,6 +29,8 @@ def loadData():
     try:
         articles_a_charger=ArXivExtract.getFeed()
         for article in ArXivExtract.feedToArticles(articles_a_charger):
+            # Extraire un identifiant simple depuis l'URL de l'article
+            simple_id = article.id.split('/')[-1]  # Obtient la dernière partie de l'URL
             #convertir les auteurs en string
             authors = str([",".join(str(value) for value in author.values()) for author in article.authors])
             #convertir categories en string
@@ -40,7 +42,7 @@ def loadData():
             summary = summary.replace("\\", "")  # supprime les barres obliques inverses
             summary = re.sub(r'\s+', ' ', summary)  # remplace plusieurs espaces par un seul
 
-            document = arXiv(Id=article.id,
+            document = arXiv(Id=simple_id,
                              Title=title,
                              Publication_Date=str(article.pub_date),
                              Update_Date=str(article.update_date),

@@ -1,6 +1,7 @@
 import requests
 import ArXivExtract
 import re
+import argparse
 import os
 import subprocess
 
@@ -8,13 +9,15 @@ import subprocess
     #os.remove("AI.db")
     #print("Database already exists")
 
-def initialize():
+def initialize(nb: int):
     # URL de ton API FastAPI local
     url = "http://127.0.0.1:8000/addarticle/"
 
     try:
-        articles_a_charger = ArXivExtract.getFeed()
+        articles_a_charger = ArXivExtract.getFeed(nb)
         for article in ArXivExtract.feedToArticles(articles_a_charger):
+            # simplifier l'id pour que ce ne soit plus un url
+            simple_id = article.id.split('/')[-1]
             # convertir les auteurs en string
             authors = str([",".join(str(value) for value in author.values()) for author in article.authors])
             # convertir categories en string
@@ -30,7 +33,7 @@ def initialize():
 
             # Données à envoyer dans la requête
             data = {
-                'Id': article.id,  # Utiliser l'id réel de l'article
+                'Id': simple_id,  # Utiliser l'id réel de l'article
                 'Title': title,  # Utiliser le titre réel
                 'Publication_Date': article.pub_date,  # Assurez-vous que c'est une chaîne de caractères
                 'Update_Date': article.update_date,  # Idem pour la date de mise à jour
@@ -51,5 +54,28 @@ def initialize():
     except Exception as e:
         print(f"Erreur lors du traitement des articles: {str(e)}")
 
+
+def nb_in_range(value):
+    """Fonction de validation pour s'assurer que 'value' est un entier entre 1 et 200."""
+    try:
+        ivalue = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"'{value}' n'est pas un entier valide.")
+
+    if not (1 <= ivalue <= 200):
+        raise argparse.ArgumentTypeError(f"La valeur doit être entre 1 et 200 (reçu : {ivalue}).")
+    return ivalue
+
+
 if __name__ == "__main__":
-    initialize()
+    parser = argparse.ArgumentParser(description="Charge des articles depuis ArXiv.")
+    parser.add_argument(
+        "nb",
+        type=nb_in_range,        # utilisation de la fonction de validation
+        help="Nombre d'articles à charger (entre 1 et 200)."
+    )
+
+    args = parser.parse_args()
+
+    # Appel de ta fonction d'initialisation avec la valeur validée
+    initialize(args.nb)

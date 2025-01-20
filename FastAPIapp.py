@@ -81,7 +81,8 @@ def root():
     return 'hello world'
 
 @app.post("/addarticle/")
-async def add_article(
+@manageErrors
+def add_article(
     Id: str = Form(...),
     Title: str = Form(...),
     Publication_Date: str = Form(...),  # Date sous forme de string
@@ -310,3 +311,73 @@ def count_by_category(page: int = 1,per_page: int = 10):
     # Retourner les résultats
     return {"categories": result}
 
+@app.delete("/deletearticles/{article_id}")
+@manageErrors
+def delete_article(article_id: str):
+    """
+    Supprime un article à partir de son ID.
+    """
+    # Vérifier si l'article existe déjà
+    existing_article = session.query(arXiv).filter(arXiv.Id == article_id).first()
+    if not existing_article:
+        raise HTTPException(status_code=404, detail=f"L'article avec l'ID {article_id} n'existe pas.")
+
+    try:
+        # Supprimer l'article de la session
+        session.delete(existing_article)
+        session.commit()
+        return {"message": f"Article avec l'ID {article_id} supprimé avec succès."}
+    except Exception as e:
+        session.rollback()
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.delete("/deleteall/")
+@manageErrors
+def delete_all_articles():
+    """
+    Supprime tous les articles de la base.
+    """
+    try:
+        # Supprime tous les enregistrements de la table arXiv
+        deleted_count = session.query(arXiv).delete(synchronize_session=False)
+        session.commit()
+        return {"message": f"{deleted_count} articles supprimés avec succès."}
+    except Exception as e:
+        session.rollback()
+        raise HTTPException(status_code=500, detail=f"Erreur lors de la suppression de tous les articles : {str(e)}")
+
+
+@app.put("/updatearticle/{article_id}")
+@manageErrors
+def update_article(
+        article_id: str,
+        Title: str = Form(...),
+        Publication_Date: str = Form(...),
+        Update_Date: str = Form(...),
+        Authors: str = Form(...),
+        Categories: str = Form(...),
+        Summary: str = Form(...)
+):
+    """
+    Met à jour un article existant à partir de son ID.
+    """
+    # Rechercher l'article existant par ID
+    existing_article = session.query(arXiv).filter(arXiv.Id == article_id).first()
+    if not existing_article:
+        raise HTTPException(status_code=404, detail=f"L'article avec l'ID {article_id} n'existe pas.")
+
+    try:
+        # Mettre à jour les champs de l'article
+        existing_article.Title = Title
+        existing_article.Publication_Date = Publication_Date
+        existing_article.Update_Date = Update_Date
+        existing_article.Authors = Authors
+        existing_article.Categories = Categories
+        existing_article.Summary = Summary
+
+        # Valider la transaction
+        session.commit()
+        return {"message": f"Article avec l'ID {article_id} mis à jour avec succès."}
+    except Exception as e:
+        session.rollback()
+        raise HTTPException(status_code=500, detail=f"Erreur lors de la mise à jour de l'article : {str(e)}")

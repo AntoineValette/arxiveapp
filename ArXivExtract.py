@@ -6,8 +6,8 @@ from Article import Article
 import re
 
 
-def getFeed():
-    '''renvoie une liste de dictionnaire des papiers de recherche sur
+def getFeed(nb: int):
+    '''renvoie une liste de nb dictionnaires des papiers de recherche sur
     l'IA, le computer vision et le machine learning issue de arXiv.org'''
 
     #Base de l'url pour la requete
@@ -17,7 +17,7 @@ def getFeed():
         ## catégories : AI, computer vision or machine learning
     query_cat='search_query=cat:cs.AI+OR+cat:cs.CV+OR+cat:cs.LG'
         ##start et max
-    query_param='&start=0&max_results=10'
+    query_param=f'&start=0&max_results={nb}'
         ## sort by submittedDate descending
     query_sort='&sortBy=submittedDate&sortOrder=descending'
 
@@ -63,4 +63,4 @@ def printFeed(feed):
 
 if __name__ == "__main__":
     #print(getFeed()[0])
-    printFeed(getFeed())
+    printFeed(getFeed(10))
