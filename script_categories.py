@@ -10,6 +10,7 @@ engine = create_engine('sqlite:///AI.db', echo=True)
 Session = sessionmaker(bind=engine)
 session = Session()
 
+'''
 def getValidCategories():
     # on récupère tous les articles avec leurs catégories sous forme de liste
     articles = session.query(arXiv).all()
@@ -29,7 +30,10 @@ def getValidCategories():
                 categories.append(cat)
 
     return categories
-
+'''
 
 if __name__ == "__main__":
-    print(getValidCategories())
+    print("hello")
+    print(session.query(arXiv).all())
+    #print(getValidCategories())
+

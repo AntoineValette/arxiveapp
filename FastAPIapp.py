@@ -2,23 +2,36 @@ from fastapi import FastAPI, Form, HTTPException
 
 import logging
 import functools
-import random
-
-from Modele_Table_ArXiv import arXiv
-from script_categories import getValidCategories
-
+import os
+from Modele_Table_ArXiv import arXiv, Base
+import subprocess
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
 from sqlalchemy import or_
 
-import loadData
-import Article
-import re
+import Query
+import loadData2
+
+#if os.path.exists("AI.db"):
+ #   os.remove("AI.db")
+  #  print("Database already exists")
+
+if os.path.exists("AI.db"):
+    print("Database already exists")
+else :
+    print("Database will be created")
 
 #connexion à la base de données SQLite
-engine = create_engine('sqlite:///AI.db', echo=True)
+engine = create_engine('sqlite:///AI.db', echo=False)
+#création de la base (si elle n'existe pas)
+Base.metadata.create_all(engine)
+#création une session
 Session = sessionmaker(bind=engine)
 session = Session()
+
+#changement des droits
+subprocess.run(["chmod", "660", "AI.db"])
+print("Permissions changées en 660 pour AI.db.")
 
 #création app
 app = FastAPI()
@@ -67,6 +80,42 @@ def root():
     """Retourne Hello World"""
     return 'hello world'
 
+@app.post("/addarticle/")
+async def add_article(
+    Id: str = Form(...),
+    Title: str = Form(...),
+    Publication_Date: str = Form(...),  # Date sous forme de string
+    Update_Date: str = Form(...),      # Date sous forme de string
+    Authors: str = Form(...),
+    Categories: str = Form(...),
+    Summary: str = Form(...)
+    ):
+    try:
+        # Vérifier si l'article existe déjà
+        existing_article = session.query(arXiv).filter(arXiv.Id == Id).first()
+        if existing_article:
+            raise HTTPException(status_code=400, detail=f"L'article avec l'ID {Id} existe déjà.")
+
+        # Créer un article avec les données récupérées via Form
+        document = arXiv(
+            Id=Id,
+            Title=Title,
+            Publication_Date=Publication_Date,
+            Update_Date=Update_Date,
+            Authors=Authors,
+            Categories=Categories,
+            Summary=Summary
+        )
+
+        # Ajouter le document à la session
+        session.add(document)
+        session.commit()  # Valider la transaction
+
+        return {"message": "Article ajouté avec succès"}
+
+    except Exception as e:
+        session.rollback()  # Annuler la transaction en cas d'erreur
+        raise HTTPException(status_code=400, detail=f"Erreur lors de l'ajout de l'article: {str(e)}")
 
 @app.get("/articles/all")
 @manageErrors
@@ -75,7 +124,7 @@ def get_articles_all():
     CONSEIL : télécharger une extension JSON Viewer sur le navigateur"""
     #requête pour récupérer les articles
     query=session.query(arXiv).order_by(arXiv.Id)
-    articles = loadData.formatArticles(query)
+    articles = Query.formatArticles(query)
 
     #vérifie le cas où aucun article ne serait trouvé
     if not articles:
@@ -91,8 +140,32 @@ def count_articles():
     nbArticles=session.query(arXiv).count()
     return {"nb articles extraits de arXiv": nbArticles}
 
+
 #on va chercher les catégories valides pour la suite
-validCategories=getValidCategories()
+def getValidCategories():
+    # on récupère tous les articles avec leurs catégories sous forme de liste
+    articles = session.query(arXiv).all()
+
+    #liste des catégories présentes dans les articles
+    categories=[]
+
+    # parcourir chaque article et ajouter les sous-catégories à un dictionnaire
+    for article in articles:
+        # Enlever les caractères indésirables avant de diviser les catégories
+        categories_str = article.Categories.replace("'", "").replace("[", "").replace("]", "").replace(";", "").replace(" ","")
+        # Diviser les catégories par des virgules
+        catEntry=categories_str.split(',')
+
+        for cat in catEntry:
+            if cat not in categories:
+                categories.append(cat)
+
+    return categories
+
+@app.get("/categories/")
+@manageErrors
+def get_categories():
+    return getValidCategories()
 
 @app.get("/articles/")
 @manageErrors
@@ -112,9 +185,9 @@ def get_articles(page: int = 1, per_page: int = 10, category: str = None):
         categories_list = [cat.strip() for cat in category.split(',')]
 
         # Vérification que toutes les catégories sont valides
-        invalid_categories = [cat for cat in categories_list if cat not in validCategories]
+        invalid_categories = [cat for cat in categories_list if cat not in getValidCategories()]
         if invalid_categories:
-            raise ValueError(f"category {category} invalid, try one of these : {validCategories}")
+            raise ValueError(f"category {category} invalid, try one of these : {getValidCategories()}")
         else :
             # Filtrer sur les catégories spécifiées (ou dans l'une d'elles)
             query = session.query(arXiv).filter(or_(*[arXiv.Categories.like(f"%{cat}%") for cat in categories_list]))
@@ -137,7 +210,7 @@ def get_articles(page: int = 1, per_page: int = 10, category: str = None):
         raise ValueError("No articles found for the specified page and filter.")
 
     # Utilisation de formatArticles pour structurer les articles
-    articles_list = loadData.formatArticles(paginatedArticles)
+    articles_list = Query.formatArticles(paginatedArticles)
 
     # Retourner les articles avec infos de pagination
     return {
@@ -169,9 +242,9 @@ def get_articles_by_category(category: str,page: int = 1,per_page: int = 10):
         categories_list = [cat.strip() for cat in category.split(',')]
 
         # Vérification que toutes les catégories sont valides
-        invalid_categories = [cat for cat in categories_list if cat not in validCategories]
+        invalid_categories = [cat for cat in categories_list if cat not in getValidCategories()]
         if invalid_categories:
-            raise ValueError(f"category {category} invalid, try one of these : {validCategories}")
+            raise ValueError(f"category {category} invalid, try one of these : {getValidCategories()}")
         else:
             # Filtrer sur les catégories spécifiées (ou dans l'une d'elles)
             query = session.query(arXiv).filter(or_(*[arXiv.Categories.like(f"%{cat}%") for cat in categories_list]))
@@ -191,7 +264,7 @@ def get_articles_by_category(category: str,page: int = 1,per_page: int = 10):
         return {"message": "No articles found for the specified page and filter."}
 
     #Utilisation de formatArticles pour structurer les articles
-    articles_list = loadData.formatArticles(paginatedArticles)
+    articles_list = Query.formatArticles(paginatedArticles)
 
     #Retourner les articles avec infos de pagination
     return {
@@ -225,7 +298,7 @@ def count_by_category(page: int = 1,per_page: int = 10):
         # Traiter chaque catégorie
         for category in categories:
             category = category.strip()  #enleve les espaces inutiles
-            if category in validCategories:  # Vérifier si la catégorie est valide
+            if category in getValidCategories():  # Vérifier si la catégorie est valide
                 if category in category_count:
                     category_count[category] += 1
                 else:
@@ -236,37 +309,4 @@ def count_by_category(page: int = 1,per_page: int = 10):
 
     # Retourner les résultats
     return {"categories": result}
-
-@app.post("/addarticle/")
-async def add_article(
-    Id: str = Form(...),
-    Title: str = Form(...),
-    Publication_Date: str = Form(...),  # Date sous forme de string
-    Update_Date: str = Form(...),      # Date sous forme de string
-    Authors: str = Form(...),
-    Categories: str = Form(...),
-    Summary: str = Form(...)
-):
-    try:
-        # Créer un article avec les données récupérées via Form
-        document = arXiv(
-            Id=Id,
-            Title=Title,
-            Publication_Date=Publication_Date,
-            Update_Date=Update_Date,
-            Authors=Authors,
-            Categories=Categories,
-            Summary=Summary
-        )
-
-        # Ajouter le document à la session
-        session.add(document)
-        session.commit()  # Valider la transaction
-
-        return {"message": "Article ajouté avec succès"}
-
-    except Exception as e:
-        session.rollback()  # Annuler la transaction en cas d'erreur
-        raise HTTPException(status_code=400, detail=f"Erreur lors de l'ajout de l'article: {str(e)}")
-
 
