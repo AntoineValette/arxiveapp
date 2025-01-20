@@ -1,5 +1,4 @@
-from fastapi import FastAPI
-from fastapi import HTTPException
+from fastapi import FastAPI, Form, HTTPException
 
 import logging
 import functools
@@ -13,32 +12,13 @@ from sqlalchemy import create_engine
 from sqlalchemy import or_
 
 import loadData
+import Article
+import re
 
 #connexion à la base de données SQLite
 engine = create_engine('sqlite:///AI.db', echo=True)
 Session = sessionmaker(bind=engine)
 session = Session()
-
-'''
-#affichage lisible pour les requêtes
-def formatArticles(query):
-    """Retourne une liste d'articles sous une forme structurée et propre."""
-    articles_list = []
-    for article in query:
-        #convertir les objets datetime en chaînes de caractères
-        publication_date = article.Publication_Date.strftime("%Y-%m-%d %H:%M:%S") if article.Publication_Date else None
-        update_date = article.Update_Date.strftime("%Y-%m-%d %H:%M:%S") if article.Update_Date else None
-
-        articles_list.append({"Id": article.Id,
-            "Title": article.Title,
-            "Publication_Date": publication_date,
-            "Update_Date": update_date,
-            "Authors": article.Authors,
-            "Categories": article.Categories,  # Idem
-            "Summary": article.Summary
-        })
-    return articles_list
-'''
 
 #création app
 app = FastAPI()
@@ -114,8 +94,6 @@ def count_articles():
 #on va chercher les catégories valides pour la suite
 validCategories=getValidCategories()
 
-
-'''
 @app.get("/articles/")
 @manageErrors
 @checkPages
@@ -123,56 +101,10 @@ def get_articles(page: int = 1, per_page: int = 10, category: str = None):
     """Retourne les articles avec pagination :
     - page : numéro de la page (1 par défaut)
     - per_page : nombre d'articles par page (10 par défaut)
-    - category : catégorie à filtrer (facultatif)
-
-    Pour tester : http://127.0.0.1:8000/articles/?page=5&per_page=10&category=cs.AI
-    """
-
-    # verifier catégorie valide
-    if category :
-        if category not in validCategories:
-            return {"message": f"category {category} invalid, try one of these : {validCategories}"}
-        else :
-            # Recherche avec le filtre sur la catégorie
-            query = session.query(arXiv).filter(arXiv.Categories.like(f"%{category}%")).order_by(arXiv.Id)
-    else :
-        query = session.query(arXiv).order_by(arXiv.Id)
-
-    # pagination
-    nbArticles = query.count()
-    pageMax = (nbArticles + per_page - 1) // per_page  # Nombre total de pages
-    if page > pageMax:
-        raise ValueError("La page demandée est supérieure au nb de pages.")
-
-    # Récupération des articles paginés
-    offset = (page - 1) * per_page
-    paginatedArticles = query.offset(offset).limit(per_page).all()
-    if not paginatedArticles:
-        return {"message": "No articles found for the specified page and filter."}
-
-    # Utilisation de formatArticles pour structurer les articles
-    articles_list = formatArticles(paginatedArticles)
-
-    # Retourner les articles avec infos de pagination
-    return {
-        "total_articles": nbArticles,
-        "current_page": page,
-        "per_page": per_page,
-        "categories": category,
-        "total_pages": (nbArticles + per_page - 1) // per_page,  # calcul le nombre total de pages
-        "articles": articles_list,
-    }
-'''
-@app.get("/articles2/")
-@manageErrors
-@checkPages
-def get_articles2(page: int = 1, per_page: int = 10, category: str = None):
-    """Retourne les articles avec pagination :
-    - page : numéro de la page (1 par défaut)
-    - per_page : nombre d'articles par page (10 par défaut)
     - category : catégorie(s) à filtrer (facultatif, séparées par des virgules)
 
-    Pour tester : http://127.0.0.1:8000/articles2/?page=5&per_page=10&category=cs.AI,cs.CV
+    Pour tester : http://127.0.0.1:8000/articles/?page=5&per_page=10&category=cs.AI,cs.LG
+                  http://127.0.0.1:8000/articles/?page=2&per_page=5&category=cs.AI,cs.CV
     """
 
     if category:
@@ -205,7 +137,7 @@ def get_articles2(page: int = 1, per_page: int = 10, category: str = None):
         raise ValueError("No articles found for the specified page and filter.")
 
     # Utilisation de formatArticles pour structurer les articles
-    articles_list = formatArticles(paginatedArticles)
+    articles_list = loadData.formatArticles(paginatedArticles)
 
     # Retourner les articles avec infos de pagination
     return {
@@ -228,6 +160,7 @@ def get_articles_by_category(category: str,page: int = 1,per_page: int = 10):
     - per_page : nombre d'articles par page (10 par défaut)
 
     pour tester  : http://127.0.0.1:8000/articles/cs.AI?page=1&per_page=10
+                   http://127.0.0.1:8000/articles/cs.AI,cs.CV?page=2&per_page=5
     """
 
     #verifier catégorie valide
@@ -258,7 +191,7 @@ def get_articles_by_category(category: str,page: int = 1,per_page: int = 10):
         return {"message": "No articles found for the specified page and filter."}
 
     #Utilisation de formatArticles pour structurer les articles
-    articles_list = formatArticles(paginatedArticles)
+    articles_list = loadData.formatArticles(paginatedArticles)
 
     #Retourner les articles avec infos de pagination
     return {
@@ -304,5 +237,36 @@ def count_by_category(page: int = 1,per_page: int = 10):
     # Retourner les résultats
     return {"categories": result}
 
+@app.post("/addarticle/")
+async def add_article(
+    Id: str = Form(...),
+    Title: str = Form(...),
+    Publication_Date: str = Form(...),  # Date sous forme de string
+    Update_Date: str = Form(...),      # Date sous forme de string
+    Authors: str = Form(...),
+    Categories: str = Form(...),
+    Summary: str = Form(...)
+):
+    try:
+        # Créer un article avec les données récupérées via Form
+        document = arXiv(
+            Id=Id,
+            Title=Title,
+            Publication_Date=Publication_Date,
+            Update_Date=Update_Date,
+            Authors=Authors,
+            Categories=Categories,
+            Summary=Summary
+        )
+
+        # Ajouter le document à la session
+        session.add(document)
+        session.commit()  # Valider la transaction
+
+        return {"message": "Article ajouté avec succès"}
+
+    except Exception as e:
+        session.rollback()  # Annuler la transaction en cas d'erreur
+        raise HTTPException(status_code=400, detail=f"Erreur lors de l'ajout de l'article: {str(e)}")
 
 

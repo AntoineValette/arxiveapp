@@ -17,7 +17,7 @@ def getFeed():
         ## catégories : AI, computer vision or machine learning
     query_cat='search_query=cat:cs.AI+OR+cat:cs.CV+OR+cat:cs.LG'
         ##start et max
-    query_param='&start=0&max_results=10'
+    query_param='&start=0&max_results=5'
         ## sort by submittedDate descending
     query_sort='&sortBy=submittedDate&sortOrder=descending'
 
@@ -40,10 +40,6 @@ def feedToArticles(feed):
         #transformation des dates
         publishedDate = datetime.fromtimestamp(mktime(entry.published_parsed))
         updateDate = datetime.fromtimestamp(mktime(entry.updated_parsed))
-        # traiter le résumé
-        summary = re.sub(r'\\[nrt]', ' ', entry.summary)  # remplace \n, \t, etc. par des espaces
-        summary = summary.replace("\\", "")  # supprime les barres obliques inverses
-        summary = re.sub(r'\s+', ' ', summary)  # remplace plusieurs espaces par un seul
 
         a = Article(entry.id,
                     entry.title,

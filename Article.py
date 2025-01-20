@@ -2,9 +2,9 @@ from datetime import datetime
 
 class Article:
     def __init__(self, id,
-                 title=0,
-                 pub_date='1900-01-01 00:00:00',
-                 update_date='1900-01-01 00:00:00',
+                 title="",
+                 pub_date='2000-01-01 00:00:00',
+                 update_date='2000-01-01 00:00:00',
                  authors="",
                  primary_cat=0,
                  secondary_cat="",
