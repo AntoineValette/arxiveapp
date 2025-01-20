@@ -1,71 +1,81 @@
-from random import random
-
+import requests
 import ArXivExtract
-from Modele_Table_ArXiv import arXiv, Base
-import os
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy import create_engine
 import re
-from Article import Article
+import argparse
+import os
+import subprocess
 
+#if os.path.exists("AI.db"):
+    #os.remove("AI.db")
+    #print("Database already exists")
 
-#connexion à la base de données SQLite
-engine = create_engine('sqlite:///AI.db', echo=True)
-#création de la base (si elle n'existe pas)
-Base.metadata.create_all(engine)
-#création une session
-Session = sessionmaker(bind=engine)
-session = Session()
-#création de la base
-Base.metadata.create_all(engine)
-
-
-def loadData():
-    #suppression le fichier de base de données s'il existe déjà
-    if os.path.exists("AI.db"):
-        os.remove("AI.db")
-    #ajout des infos à la base de données
+def initialize(nb: int):
+    # URL de ton API FastAPI local
+    url = "http://127.0.0.1:8000/addarticle/"
 
     try:
-        articles_a_charger=ArXivExtract.getFeed()
+        articles_a_charger = ArXivExtract.getFeed(nb)
         for article in ArXivExtract.feedToArticles(articles_a_charger):
-            # Extraire un identifiant simple depuis l'URL de l'article
-            simple_id = article.id.split('/')[-1]  # Obtient la dernière partie de l'URL
-            #convertir les auteurs en string
+            # simplifier l'id pour que ce ne soit plus un url
+            simple_id = article.id.split('/')[-1]
+            # convertir les auteurs en string
             authors = str([",".join(str(value) for value in author.values()) for author in article.authors])
-            #convertir categories en string
+            # convertir categories en string
             categories = str([(dcat['term']) for dcat in article.secondary_cat])
-            #traitement sur Title
-            title = article.title.replace("\n ", "").replace("\r ", "").replace("\t ", "") # remplace \n, \t, etc. par des espaces
-            #traitement sur  le résumé
+            # traitement sur Title
+            title = article.title.replace("\n ", "").replace("\r ", "").replace("\t ",
+                                                                                "")  # remplace \n, \t, etc. par des espaces
+            # traitement sur  le résumé
             summary = re.sub(r'\\[nrt]', ' ', article.summary)  # remplace \n, \t, etc. par des espaces
             summary = summary.replace("\\", "")  # supprime les barres obliques inverses
             summary = re.sub(r'\s+', ' ', summary)  # remplace plusieurs espaces par un seul
 
-            document = arXiv(Id=simple_id,
-                             Title=title,
-                             Publication_Date=str(article.pub_date),
-                             Update_Date=str(article.update_date),
-                             Authors=authors,
-                             Categories=categories,
-                             Summary=summary
-                             )
-            session.add(document)
-        session.commit()
+
+            # Données à envoyer dans la requête
+            data = {
+                'Id': simple_id,  # Utiliser l'id réel de l'article
+                'Title': title,  # Utiliser le titre réel
+                'Publication_Date': article.pub_date,  # Assurez-vous que c'est une chaîne de caractères
+                'Update_Date': article.update_date,  # Idem pour la date de mise à jour
+                'Authors': authors,  # Auteurs comme chaîne
+                'Categories': categories,  # Catégories comme chaîne
+                'Summary': summary  # Résumé nettoyé
+            }
+
+            # Effectuer la requête POST
+            response = requests.post(url, data=data)
+
+            # Vérifier la réponse
+            if response.status_code == 200:
+                print(response.json())
+            else:
+                print(f"Erreur: {response.status_code}, {response.text}")
 
     except Exception as e:
-        #session.rollback()  # Annuler la transaction en cas d'erreur
-        print(f"Erreur lors de l'ajout des articles: {str(e)}")
+        print(f"Erreur lors du traitement des articles: {str(e)}")
 
 
+def nb_in_range(value):
+    """Fonction de validation pour s'assurer que 'value' est un entier entre 1 et 200."""
+    try:
+        ivalue = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"'{value}' n'est pas un entier valide.")
+
+    if not (1 <= ivalue <= 200):
+        raise argparse.ArgumentTypeError(f"La valeur doit être entre 1 et 200 (reçu : {ivalue}).")
+    return ivalue
 
 
-print("good here")
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Charge des articles depuis ArXiv.")
+    parser.add_argument(
+        "nb",
+        type=nb_in_range,        # utilisation de la fonction de validation
+        help="Nombre d'articles à charger (entre 1 et 200)."
+    )
 
-# Fermeture de la session
-#session.close()
+    args = parser.parse_args()
 
-
-
-
-
+    # Appel de ta fonction d'initialisation avec la valeur validée
+    initialize(args.nb)
