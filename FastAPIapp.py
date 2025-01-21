@@ -9,8 +9,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
 from sqlalchemy import or_
 
-import Query
-import loadData2
+from Query import formatArticles
 
 #if os.path.exists("AI.db"):
  #   os.remove("AI.db")
@@ -125,7 +124,7 @@ def get_articles_all():
     CONSEIL : télécharger une extension JSON Viewer sur le navigateur"""
     #requête pour récupérer les articles
     query=session.query(arXiv).order_by(arXiv.Id)
-    articles = Query.formatArticles(query)
+    articles = formatArticles(query)
 
     #vérifie le cas où aucun article ne serait trouvé
     if not articles:
@@ -211,7 +210,7 @@ def get_articles(page: int = 1, per_page: int = 10, category: str = None):
         raise ValueError("No articles found for the specified page and filter.")
 
     # Utilisation de formatArticles pour structurer les articles
-    articles_list = Query.formatArticles(paginatedArticles)
+    articles_list = formatArticles(paginatedArticles)
 
     # Retourner les articles avec infos de pagination
     return {
@@ -265,7 +264,7 @@ def get_articles_by_category(category: str,page: int = 1,per_page: int = 10):
         return {"message": "No articles found for the specified page and filter."}
 
     #Utilisation de formatArticles pour structurer les articles
-    articles_list = Query.formatArticles(paginatedArticles)
+    articles_list = formatArticles(paginatedArticles)
 
     #Retourner les articles avec infos de pagination
     return {

@@ -3,34 +3,38 @@ import feedparser
 from datetime import datetime
 from time import mktime
 from Article import Article
-import re
+from fastapi import HTTPException
 
 
 def getFeed(nb: int):
-    '''renvoie une liste de nb dictionnaires des papiers de recherche sur
-    l'IA, le computer vision et le machine learning issue de arXiv.org'''
+    if 0<nb<200:
+        '''renvoie une liste de nb dictionnaires des papiers de recherche sur
+        l'IA, le computer vision et le machine learning issue de arXiv.org'''
 
-    #Base de l'url pour la requete
-    base_url = 'http://export.arxiv.org/api/query?'
+        #Base de l'url pour la requete
+        base_url = 'http://export.arxiv.org/api/query?'
 
-    #Paramètres de recherche
-        ## catégories : AI, computer vision or machine learning
-    query_cat='search_query=cat:cs.AI+OR+cat:cs.CV+OR+cat:cs.LG'
-        ##start et max
-    query_param=f'&start=0&max_results={nb}'
-        ## sort by submittedDate descending
-    query_sort='&sortBy=submittedDate&sortOrder=descending'
+        #Paramètres de recherche
+            ## catégories : AI, computer vision or machine learning
+        query_cat='search_query=cat:cs.AI+OR+cat:cs.CV+OR+cat:cs.LG'
+            ##start et max
+        query_param=f'&start=0&max_results={nb}'
+            ## sort by submittedDate descending
+        query_sort='&sortBy=submittedDate&sortOrder=descending'
 
-    #construction de l'url de la requête
-    url=base_url+query_cat+query_param+query_sort
+        #construction de l'url de la requête
+        url=base_url+query_cat+query_param+query_sort
 
-    # effectuer la requete avec le package requests
-    r = requests.get(url)
+        # effectuer la requete avec le package requests
+        r = requests.get(url)
 
-    #parsing avec le package feedparser
-    feed = feedparser.parse(r.content)
+        #parsing avec le package feedparser
+        feed = feedparser.parse(r.content)
 
-    return feed.entries
+        return feed.entries
+    else :
+        return getFeed(1) #valeur par défaut
+
 
 def feedToArticles(feed):
     '''renvoie une liste d'articles contenue dans la feed'''
@@ -63,4 +67,4 @@ def printFeed(feed):
 
 if __name__ == "__main__":
     #print(getFeed()[0])
-    printFeed(getFeed(10))
+    printFeed(getFeed(0))

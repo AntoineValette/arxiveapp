@@ -66,16 +66,31 @@ def nb_in_range(value):
         raise argparse.ArgumentTypeError(f"La valeur doit être entre 1 et 200 (reçu : {ivalue}).")
     return ivalue
 
+def nb_in_range(value):
+    """Vérifie que la valeur est un entier entre 1 et 199."""
+    try:
+        ivalue = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"'{value}' n'est pas un entier valide.")
+    if not (1 <= ivalue <= 199):
+        raise argparse.ArgumentTypeError(f"Le nombre doit être entre 1 et 199 (reçu : {ivalue}).")
+    return ivalue
 
 if __name__ == "__main__":
+    import argparse  # Assurez-vous d'importer argparse
+    # Définition de nb_in_range ici ou dans un autre module importé
+
     parser = argparse.ArgumentParser(description="Charge des articles depuis ArXiv.")
     parser.add_argument(
         "nb",
-        type=nb_in_range,        # utilisation de la fonction de validation
-        help="Nombre d'articles à charger (entre 1 et 200)."
+        type=nb_in_range,  # Utilisation de la fonction de validation définie ci-dessus
+        help="Nombre d'articles à charger (entre 1 et 199)."
     )
 
     args = parser.parse_args()
+
+    # Appel de votre fonction d'initialisation avec la valeur validée
+    initialize(args.nb)
 
     # Appel de ta fonction d'initialisation avec la valeur validée
     initialize(args.nb)
