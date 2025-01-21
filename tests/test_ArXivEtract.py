@@ -1,5 +1,8 @@
+from jupyterlab_server.config import get_federated_extensions
+
 from ArXivExtract import getFeed, feedToArticles, printFeed
 from time import struct_time
+from Article import Article
 
 def test_getFeed():
     nb=20
@@ -55,7 +58,18 @@ def test_getFeed_200():
     assert isinstance(article.tags, list)
     assert isinstance(article.summary, str)
 
-#def test_feedToArticles():
+def test_feedToArticles():
+    feed=getFeed(1)
+
+    articles=feedToArticles(feed)
+    assert isinstance(articles, list)
+    assert len(articles) == 1
+
+    entry = articles[0]
+    assert isinstance(entry, Article)
+
+def test_feedToArticles_Empty():
+    feed=getFeed(0)
 
 
 

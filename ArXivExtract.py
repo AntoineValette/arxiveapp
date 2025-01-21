@@ -38,25 +38,29 @@ def getFeed(nb: int):
 
 def feedToArticles(feed):
     '''renvoie une liste d'articles contenue dans la feed'''
-    articles =[]
+    try :
+        articles =[]
 
-    for entry in feed :
-        #transformation des dates
-        publishedDate = datetime.fromtimestamp(mktime(entry.published_parsed))
-        updateDate = datetime.fromtimestamp(mktime(entry.updated_parsed))
+        for entry in feed :
+            #transformation des dates
+            publishedDate = datetime.fromtimestamp(mktime(entry.published_parsed))
+            updateDate = datetime.fromtimestamp(mktime(entry.updated_parsed))
 
-        a = Article(entry.id,
-                    entry.title,
-                    publishedDate,
-                    updateDate,
-                    entry.authors,
-                    entry.arxiv_primary_category['term'],
-                    entry.tags,
-                    entry.summary)
+            a = Article(entry.id,
+                        entry.title,
+                        publishedDate,
+                        updateDate,
+                        entry.authors,
+                        entry.arxiv_primary_category['term'],
+                        entry.tags,
+                        entry.summary)
 
-        articles.append(a)
+            articles.append(a)
 
-    return articles
+        return articles
+    except Exception as e:
+        print(e)
+        raise HTTPException(status_code=404, detail=f"la feed ({feed}) n'est pas convertible en liste d'articles. Erreur : {e}")
 
 
 def printFeed(feed):
@@ -65,6 +69,7 @@ def printFeed(feed):
     [print(article) for article in articles]
 
 
-if __name__ == "__main__":
+#if __name__ == "__main__":
     #print(getFeed()[0])
-    printFeed(getFeed(0))
+    #print(getFeed(1))
+    #printFeed(getFeed(0))
