@@ -1,9 +1,10 @@
 import requests
 import feedparser
 from datetime import datetime
-from time import mktime
+from time import mktime, struct_time
 from Article import Article
 from fastapi import HTTPException
+from time  import struct_time
 
 
 def getFeed(nb: int):
@@ -69,8 +70,4 @@ def printFeed(feed):
     [print(article) for article in articles]
 
 
-#if __name__ == "__main__":
-    #print(getFeed()[0])
-    #print(getFeed(1))
-    #printFeed(getFeed(0))
 
