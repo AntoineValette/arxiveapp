@@ -47,14 +47,14 @@ def feedToArticles(feed):
             publishedDate = datetime.fromtimestamp(mktime(entry.published_parsed))
             updateDate = datetime.fromtimestamp(mktime(entry.updated_parsed))
 
-            a = Article(entry.id,
-                        entry.title,
-                        publishedDate,
-                        updateDate,
-                        entry.authors,
-                        entry.arxiv_primary_category['term'],
-                        entry.tags,
-                        entry.summary)
+            a = Article((entry.id),
+                        (entry.title),
+                        (publishedDate),
+                        (updateDate),
+                        (entry.authors),
+                        (entry.arxiv_primary_category['term']),
+                        (entry.tags),
+                        (entry.summary))
 
             articles.append(a)
 
@@ -69,5 +69,7 @@ def printFeed(feed):
     articles=feedToArticles(feed)
     [print(article) for article in articles]
 
-
+feed=getFeed(1)
+feedToArticles(feed)
+printFeed(feed)
 

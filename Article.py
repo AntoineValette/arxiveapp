@@ -4,7 +4,7 @@ class Article:
                  pub_date='2000-01-01 00:00:00',
                  update_date='2000-01-01 00:00:00',
                  authors="",
-                 primary_cat=0,
+                 primary_cat="",
                  secondary_cat="",
                  summary=""):
         self.id = id
@@ -22,8 +22,17 @@ class Article:
         s += f"Title : {self.title}\n"
         s += f"Publication Date : {self.pub_date}\n"
         s += f"Update Date : {self.update_date}\n"
-        s += f"Authors : {', '.join(author.name for author in self.authors)}\n"
-        s += f"Primary Category : {self.primary_cat}\n"
-        s += f"Secondary Categories : {', '.join(cat['term'] for cat in self.secondary_cat)}\n"
+        try:
+            s += f"Authors : {', '.join(author.name for author in self.authors)}\n"
+        except:
+            s += f"Authors : {self.authors}\n"
+        try:
+            s+= f"Primary Category : {''.join(char for char in self.primary_cat if char.isalpha() or char == '.')}\n"
+        except:
+            s += f"Primary Category : {self.primary_cat}\n"
+        try:
+            s += f"Secondary Categories : {', '.join(cat['term'] for cat in self.secondary_cat)}\n"
+        except:
+            s += f"Secondary Categories : {self.secondary_cat}\n"
         s += f"Summary : {self.summary[:500]}...\n"  # extrait du résumé
         return s
