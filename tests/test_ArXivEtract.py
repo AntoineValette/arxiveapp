@@ -1,4 +1,4 @@
-from jupyterlab_server.config import get_federated_extensions
+from curses.ascii import isprint
 
 from ArXivExtract import getFeed, feedToArticles, printFeed
 from time import struct_time
@@ -70,6 +70,29 @@ def test_feedToArticles():
 
 def test_feedToArticles_Empty():
     feed=getFeed(0)
+
+def test_printFeed(capfd):
+    feed = getFeed(3)
+    articles=feedToArticles(feed)
+
+    s=""
+    for article in articles:
+        s=s+str(article)+"\n"
+
+    printFeed(feed)
+
+    # Capture the output printed to stdout.
+    out, err = capfd.readouterr()
+    assert out == s
+
+def test_printFeed_empty(capfd):
+    feed=[]
+    printFeed(feed)
+
+    # Capture the output printed to stdout.
+    out, err = capfd.readouterr()
+    assert out == ""
+
 
 
 
