@@ -13,10 +13,10 @@ ArXivApp est une application FastAPI qui permet de gérer des articles extraits 
 
 # Installation
 	1.	Clone le dépôt :
-			```bash
+```bash
             	git clone <URL_DU_REPO>
             	cd nom_du_projet    
-			```
+```
     2.	Crée et active un environnement virtuel :
             python -m venv venv
             source venv/bin/activate  # Linux/macOS
