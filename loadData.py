@@ -90,7 +90,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     # Appel de votre fonction d'initialisation avec la valeur validée
-    initialize(args.nb)
+    initialize(args.nb) 
 
     # Appel de ta fonction d'initialisation avec la valeur validée
     initialize(args.nb)
