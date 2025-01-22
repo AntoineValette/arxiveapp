@@ -6,7 +6,7 @@ ArXivApp est une application FastAPI qui permet de gérer des articles extraits 
 
 
 # Table des matières
-	• [Link Text](#Installation)
+	• [Link Text](#installation)
 	•	Lancement de l’application
 	•	Endpoints API
 	•	Scripts auxiliaires
