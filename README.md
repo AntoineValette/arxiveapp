@@ -2,7 +2,7 @@
 
 ArXivApp est une application FastAPI qui permet de gérer des articles extraits d’ArXiv. Elle inclut des endpoints pour ajouter, récupérer, mettre à jour et supprimer des articles dans une base de données SQLite. Le projet comprend également des scripts pour initialiser la base de données et charger des articles à partir du flux ArXiv.
 
-![Alt text](/Sch%C3%A9ma_arXiv_app.drawio.png?raw=true "Architecture de ce projet")
+![Architecture de ce projet](/Sch%C3%A9ma_arXiv_app.drawio.png?raw=true "Architecture de ce projet")
 
 
 # Table des matières
