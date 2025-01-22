@@ -1,52 +1,103 @@
-# arXiveApp
+# Projet ArXivApp
+
+ArXivApp est une application FastAPI qui permet de gérer des articles extraits d’ArXiv. Elle inclut des endpoints pour ajouter, récupérer, mettre à jour et supprimer des articles dans une base de données SQLite. Le projet comprend également des scripts pour initialiser la base de données et charger des articles à partir du flux ArXiv.
+
+# Table des matières
+	•	Installation
+	•	Lancement de l’application
+	•	Endpoints API
+	•	Scripts auxiliaires
+	•	Tests unitaires
+	•	Contribuer
+	•	Licence
+
+# Installation
+	1.	Clone le dépôt :
+            git clone <URL_DU_REPO>
+            cd nom_du_projet    
+    2.	Crée et active un environnement virtuel :
+            python -m venv venv
+            source venv/bin/activate  # Linux/macOS
+    3.	Installe les dépendances :
+            pip install -r requirements.txt
+    
+# Lancement de l’application
+ 	1.	Depuis la terminal, lancer le serveur FastAPI en mode développement avec auto-reload :
+            uvicorn FastAPIapp:app --reload --host 127.0.0.1 --port 8000
+    2. Depuis une deuxième fenêtre de terminal, charger des données dans la base : 
+            python loadData2.py 100 #charge 100 documents les plus récents de ArXiv
+
+# Endpoints API
+
+## Racine
+GET /
+Retourne un simple message “hello world”.
+
+## Gestion des articles
+
+### POST /addarticle/
+Ajoute un nouvel article.
+Les champs sont attendus en tant que données de formulaire :
+	•	Id
+	•	Title
+	•	Publication_Date
+	•	Update_Date
+	•	Authors
+	•	Categories
+	•	Summary
+
+### PUT /updatearticle/{article_id}
+Met à jour un article existant identifié par article_id.
+Attends les mêmes champs que pour l’ajout en tant que formulaire.
+
+### DELETE /deletearticles/{article_id}
+Supprime un article spécifique à partir de son article_id.
+
+## DELETE /deleteall/
+Supprime tous les articles de la base de données.
+
+## Récupération des articles
+
+### GET /articles/all
+Retourne tous les articles sans pagination.
+
+### GET /count_articles
+Retourne le nombre total d’articles dans la base de données.
+
+### GET /categories/
+Retourne la liste des catégories valides des articles existants.
+
+### GET /articles/
+Retourne les articles avec pagination et option de filtrage par catégorie.
+Paramètres query :
+	•	page (par défaut 1)
+	•	per_page (par défaut 10)
+	•	category (optionnel, une ou plusieurs catégories séparées par des virgules)
+
+### GET /articles/{category}
+Retourne les articles pour une ou plusieurs catégories spécifiques avec pagination.
+Paramètres d’URL :
+	•	{category} : une ou plusieurs catégories séparées par une virgule
+Query parameters :
+	•	page (par défaut 1)
+	•	per_page (par défaut 10)
+
+### GET /count_by_category
+Retourne le nombre d’articles par catégorie.
 
 
 
-## Getting started
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
 
-## Add your files
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
 
-```
-cd existing_repo
-git remote add origin https://gitlab-student.centralesupelec.fr/antoine.valette/arxiveapp.git
-git branch -M main
-git push -uf origin main
-```
 
-## Integrate with your tools
 
-- [ ] [Set up project integrations](https://gitlab-student.centralesupelec.fr/antoine.valette/arxiveapp/-/settings/integrations)
 
-## Collaborate with your team
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
 
-## Test and Deploy
 
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
 
 ## Suggestions for a good README
 
