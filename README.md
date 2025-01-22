@@ -18,7 +18,7 @@ ArXivApp est une application FastAPI qui permet de gérer des articles extraits 
 	cd nom_du_projet    
 ```
 2.	Crée et active un environnement virtuel :
-```shell
+```bash
 	python -m venv venv
 	source venv/bin/activate  # Linux/macOS
 ```
@@ -29,9 +29,13 @@ ArXivApp est une application FastAPI qui permet de gérer des articles extraits 
     
 # Lancement de l’application
 1.	Depuis la terminal, lancer le serveur FastAPI en mode développement avec auto-reload :
+```bash
 		uvicorn FastAPIapp:app --reload --host 127.0.0.1 --port 8000
+```
 2. Depuis une deuxième fenêtre de terminal, charger des données dans la base : 
+```bash
 		python loadData2.py 100 #charge 100 documents les plus récents de ArXiv
+```
 
 # Endpoints API
 
