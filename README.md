@@ -12,22 +12,26 @@ ArXivApp est une application FastAPI qui permet de gérer des articles extraits 
 	•	Licence
 
 # Installation
-	1.	Clone le dépôt :
+1.	Clone le dépôt :
 ```bash
-            	git clone <URL_DU_REPO>
-            	cd nom_du_projet    
+	git clone <URL_DU_REPO>
+	cd nom_du_projet    
 ```
-    2.	Crée et active un environnement virtuel :
-            python -m venv venv
-            source venv/bin/activate  # Linux/macOS
-    3.	Installe les dépendances :
-            pip install -r requirements.txt
+2.	Crée et active un environnement virtuel :
+```shell
+	python -m venv venv
+	source venv/bin/activate  # Linux/macOS
+```
+3.	Installe les dépendances :
+```bash
+	pip install -r requirements.txt
+```
     
 # Lancement de l’application
- 	1.	Depuis la terminal, lancer le serveur FastAPI en mode développement avec auto-reload :
-            uvicorn FastAPIapp:app --reload --host 127.0.0.1 --port 8000
-    2. Depuis une deuxième fenêtre de terminal, charger des données dans la base : 
-            python loadData2.py 100 #charge 100 documents les plus récents de ArXiv
+1.	Depuis la terminal, lancer le serveur FastAPI en mode développement avec auto-reload :
+		uvicorn FastAPIapp:app --reload --host 127.0.0.1 --port 8000
+2. Depuis une deuxième fenêtre de terminal, charger des données dans la base : 
+		python loadData2.py 100 #charge 100 documents les plus récents de ArXiv
 
 # Endpoints API
 
