@@ -1,13 +1,6 @@
 import requests
 import ArXivExtract
 import re
-import argparse
-import os
-import subprocess
-
-#if os.path.exists("AI.db"):
-    #os.remove("AI.db")
-    #print("Database already exists")
 
 def initialize(nb: int):
     # URL de ton API FastAPI local
@@ -56,17 +49,6 @@ def initialize(nb: int):
 
 
 def nb_in_range(value):
-    """Fonction de validation pour s'assurer que 'value' est un entier entre 1 et 200."""
-    try:
-        ivalue = int(value)
-    except ValueError:
-        raise argparse.ArgumentTypeError(f"'{value}' n'est pas un entier valide.")
-
-    if not (1 <= ivalue <= 200):
-        raise argparse.ArgumentTypeError(f"La valeur doit être entre 1 et 200 (reçu : {ivalue}).")
-    return ivalue
-
-def nb_in_range(value):
     """Vérifie que la valeur est un entier entre 1 et 199."""
     try:
         ivalue = int(value)
@@ -90,7 +72,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     # Appel de votre fonction d'initialisation avec la valeur validée
-    initialize(args.nb) 
+    initialize(args.nb)
 
     # Appel de ta fonction d'initialisation avec la valeur validée
     initialize(args.nb)
