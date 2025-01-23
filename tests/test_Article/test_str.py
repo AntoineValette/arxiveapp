@@ -1,6 +1,10 @@
 from Article import Article
+from tests.test_helpers import Author
 
 def test_article_init_simple():
+    """
+    scénario d'affichage d'un article par défaut
+    """
     article = Article(id="test_id")
 
     expected_output = (
@@ -18,6 +22,10 @@ def test_article_init_simple():
 
 
 def test_article_str_articleModifieManuellement():
+    """
+    scénario d'affichage d'un article créé manuellement
+    (normalement, impossible en prod car la classe article n'est pas utilisée entre la base de données et l'app)
+    """
     article = Article(
         id="mon ID",
         title="Titre",
@@ -43,12 +51,11 @@ def test_article_str_articleModifieManuellement():
     assert str(article) == expected_output
 
 
-
-class Author:
-    def __init__(self, name):
-        self.name = name
-
 def test_article_str():
+    """
+    scénario d'affichage d'un article issu de l'api ArXiv
+    La particularité : les auteurs sont des objets
+    """
     # Créer des objets Author => arXiv renvoie des objets...
     authors = [Author(name='Kartik Narayan'), Author(name='Vibashan VS'), Author(name='Vishal M. Patel')]
 

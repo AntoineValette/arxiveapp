@@ -1,10 +1,10 @@
 from LoadData import initialize
 from unittest.mock import patch, MagicMock
 
-'''
-Pour simuler le endpoint post, on va utiliser @patch.request.post
+"""
+Pour simuler le endpoint post, on va utiliser @patch.request.post et MagicMock
 on peut aussi simuler feedToArticles et getFeed
-'''
+"""
 
 @patch("LoadData.requests.post")
 @patch("ArXivExtract.feedToArticles")

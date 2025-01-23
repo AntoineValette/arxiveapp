@@ -1,8 +1,10 @@
 from Query import formatArticles
 
 class FauxArticle:
-    """Classe pour simuler les articles.
-    Necessaire car les requetes renvoient des objets dont les attributs sont les colonnes de la table arXiv"""
+    """Classe pour simuler les articles"""
+    #Necessaire car les requetes renvoient des objets dont les attributs sont les colonnes de la table arXiv
+    #Si je devais refaire mon travail, j'aurais fait en sorte de pouvoir réutiliser la classe Article...
+    #Mais quand je l'ai créé, la classe articles était bien différente...
     def __init__(self, Id, Title, Publication_Date, Update_Date, Authors, Categories, Summary):
         self.Id = Id
         self.Title = Title

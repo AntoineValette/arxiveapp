@@ -24,3 +24,11 @@ class Entry:
         self.links = links
         self.arxiv_primary_category = arxiv_primary_category
         self.tags = tags
+
+class Author:
+    """
+    classe créée pour le dernier test
+    """
+    def __init__(self, name):
+        self.name = name
+

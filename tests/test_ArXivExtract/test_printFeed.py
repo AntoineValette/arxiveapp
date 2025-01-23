@@ -1,23 +1,52 @@
-from ArXivExtract import getFeed, feedToArticles, printFeed
+from ArXivExtract import feedToArticles, printFeed
+from tests.conftest import valid_feed
+from fastapi import HTTPException
+import pytest
 
 def test_printFeed(capfd):
-    feed = getFeed(3)
-    articles=feedToArticles(feed)
+    """
+    teste le scénario normal : impression d'une feed valide
+    """
+
+    feedTest = []
+    feedTest.append(valid_feed())
+
+    articles=feedToArticles(feedTest)
 
     s=""
     for article in articles:
         s=s+str(article)+"\n"
 
-    printFeed(feed)
+    printFeed(feedTest)
 
-    # Capture the output printed to stdout.
+    #capture the output printed to stdout.
     out, err = capfd.readouterr()
     assert out == s
 
+
 def test_printFeed_empty(capfd):
+    """
+    teste le scénario où la feed est un array vide
+    """
     feed=[]
     printFeed(feed)
 
     # Capture the output printed to stdout.
     out, err = capfd.readouterr()
     assert out == ""
+
+
+def test_prinTFeed_exception(capsys):
+    """
+    teste le scénario où il y aurait une exception car feed invalide
+    """
+    invalid_feed=['test', 404, {'bug':"je suis un bug"}]
+
+    #check qu'une HTTPException est levée
+    with pytest.raises(HTTPException) as exc_info:
+        printFeed(invalid_feed)
+
+    # assertions
+    assert exc_info.value.status_code == 404
+    assert "la feed n'est pas au bon format."  in exc_info.value.detail
+    assert "Erreur :" in exc_info.value.detail

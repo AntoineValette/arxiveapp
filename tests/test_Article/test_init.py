@@ -1,6 +1,9 @@
 from Article import Article
 
 def test_article_type_validation():
+    """"
+    vérifie les types  et les valeurs des attributs d'un article par défaut
+    """
     article = Article(id="test_id")
     assert isinstance(article.id, str)
     assert isinstance(article.title, str)
@@ -10,10 +13,6 @@ def test_article_type_validation():
     assert isinstance(article.secondary_cat, str)
     assert isinstance(article.authors, str)
     assert isinstance(article.summary, str)
-
-def test_article_defaults():
-    # Créer un article avec uniquement l'ID
-    article = Article(id="test_id")
 
     # Vérifier les valeurs par défaut
     assert article.id == "test_id"
@@ -25,8 +24,11 @@ def test_article_defaults():
     assert article.secondary_cat == ""
     assert article.summary == ""
 
+
 def test_article_custom_values():
-    # Créer un article avec des valeurs spécifiques
+    """
+     Créer un article avec des valeurs spécifiques
+    """
     article = Article(
         id="http://arxiv.org/abs/2501.10360v1",
         title="FaceXBench: Evaluating Multimodal LLMs on Face Understanding",
