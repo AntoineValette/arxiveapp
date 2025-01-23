@@ -8,8 +8,7 @@ def test_printFeed(capfd):
     teste le scénario normal : impression d'une feed valide
     """
 
-    feedTest = []
-    feedTest.append(valid_feed())
+    feedTest = valid_feed()
 
     articles=feedToArticles(feedTest)
 

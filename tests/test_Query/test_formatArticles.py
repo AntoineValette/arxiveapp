@@ -1,62 +1,32 @@
 from Query import formatArticles
+from tests.conftest import valid_article
+from Article import Article
 
-class FauxArticle:
-    """Classe pour simuler les articles"""
-    #Necessaire car les requetes renvoient des objets dont les attributs sont les colonnes de la table arXiv
-    #Si je devais refaire mon travail, j'aurais fait en sorte de pouvoir réutiliser la classe Article...
-    #Mais quand je l'ai créé, la classe articles était bien différente...
-    def __init__(self, Id, Title, Publication_Date, Update_Date, Authors, Categories, Summary):
-        self.Id = Id
-        self.Title = Title
-        self.Publication_Date = Publication_Date
-        self.Update_Date = Update_Date
-        self.Authors = Authors
-        self.Categories = Categories
-        self.Summary = Summary
 
 def test_formatArticles():
     #un exemple de query à mettre en forme
-    query = [
-        FauxArticle(
-            Id="http://arxiv.org/abs/1234.56789v1",
-            Title="Test Article 1",
-            Publication_Date="2025-01-01",
-            Update_Date="2025-01-02",
-            Authors="['Author One', 'Author Two']",
-            Categories="['cs.AI', 'cs.LG']",
-            Summary="This is a test summary for article 1."
-        ),
-        FauxArticle(
-            Id="http://arxiv.org/abs/9876.54321v1",
-            Title="Test Article 2",
-            Publication_Date="2025-02-01",
-            Update_Date="2025-02-02",
-            Authors="['Author Three']",
-            Categories="['cs.CV']",
-            Summary="This is a test summary for article 2."
-        ),
-    ]
+    query = [valid_article(),Article("mon_ID_de_test")]
 
-    expected_output = [
+    expected_output =[
         {
-            "Id": "http://arxiv.org/abs/1234.56789v1",
-            "Title": "Test Article 1",
-            "Publication_Date": "2025-01-01",
-            "Update_Date": "2025-01-02",
-            "Authors": "['Author One', 'Author Two']",
-            "Categories": "['cs.AI', 'cs.LG']",
-            "Summary": "This is a test summary for article 1."
-        },
-        {
-            "Id": "http://arxiv.org/abs/9876.54321v1",
-            "Title": "Test Article 2",
-            "Publication_Date": "2025-02-01",
-            "Update_Date": "2025-02-02",
-            "Authors": "['Author Three']",
+            "Id": "http://arxiv.org/abs/2501.10360v1",
+            "Title": "FaceXBench: Evaluating Multimodal LLMs on Face Understanding",
+            "Publication_Date": "2025-01-17 18:59:55",
+            "Update_Date": "2025-01-17 18:59:55",
+            "Authors": "['Kartik Narayan', 'Vibashan VS', 'Vishal M. Patel']",
             "Categories": "['cs.CV']",
-            "Summary": "This is a test summary for article 2."
+            "Summary": "TMultimodal Large Language Models (MLLMs) demonstrate impressive problem-solving abilities across a wide range of tasks and domains. However, their capacity for face understanding has not been systematically studied. To address this gap, we introduce FaceXBench, a comprehensive benchmark designed to evaluate MLLMs on complex face understanding tasks. FaceXBench includes 5,000 multimodal multiple-choice questions derived from 25 public datasets and a newly created dataset, FaceXAPI. These question...."
+
         },
-    ]
+        {
+            "Id": "mon_ID_de_test",
+            "Title": "",
+            "Publication_Date": "2000-01-01 00:00:00",
+            "Update_Date": "2000-01-01 00:00:00",
+            "Authors": "",
+            "Categories": "",
+            "Summary": ""
+        }]
 
     output = formatArticles(query)
     assert output == expected_output
@@ -66,3 +36,4 @@ def test_formatArticles_empty():
         expected_output = []
         output = formatArticles(query)
         assert output == expected_output
+

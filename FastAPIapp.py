@@ -12,7 +12,7 @@ import requests
 from Query import formatArticles
 
 #if os.path.exists("AI.db"):
- #   os.remove("AI.db")
+  #  os.remove("AI.db")
   #  print("Database already exists")
 
 if os.path.exists("AI.db"):
@@ -83,12 +83,12 @@ def root():
 @manageErrors
 def add_article(
     Id: str = Form(...),
-    Title: str = Form(...),
-    Publication_Date: str = Form(...),  # Date sous forme de string
-    Update_Date: str = Form(...),      # Date sous forme de string
-    Authors: str = Form(...),
-    Categories: str = Form(...),
-    Summary: str = Form(...)
+    title: str = Form(...),
+    pub_date: str = Form(...),  # Date sous forme de string
+    update_date: str = Form(...),      # Date sous forme de string
+    authors: str = Form(...),
+    categories: str = Form(...),
+    summary: str = Form(...)
     ):
     try:
         # Vérifier si l'article existe déjà
@@ -99,12 +99,12 @@ def add_article(
         # Créer un article avec les données récupérées via Form
         document = arXiv(
             Id=Id,
-            Title=Title,
-            Publication_Date=Publication_Date,
-            Update_Date=Update_Date,
-            Authors=Authors,
-            Categories=Categories,
-            Summary=Summary
+            title=title,
+            pub_date=pub_date,
+            update_date=update_date,
+            authors=authors,
+            categories=categories,
+            summary=summary
         )
 
         # Ajouter le document à la session
@@ -152,7 +152,7 @@ def getValidCategories():
     # parcourir chaque article et ajouter les sous-catégories à un dictionnaire
     for article in articles:
         # Enlever les caractères indésirables avant de diviser les catégories
-        categories_str = article.Categories.replace("'", "").replace("[", "").replace("]", "").replace(";", "").replace(" ","")
+        categories_str = article.categories.replace("'", "").replace("[", "").replace("]", "").replace(";", "").replace(" ","")
         # Diviser les catégories par des virgules
         catEntry=categories_str.split(',')
 
@@ -190,7 +190,7 @@ def get_articles(page: int = 1, per_page: int = 10, category: str = None):
             raise ValueError(f"category {category} invalid, try one of these : {getValidCategories()}")
         else :
             # Filtrer sur les catégories spécifiées (ou dans l'une d'elles)
-            query = session.query(arXiv).filter(or_(*[arXiv.Categories.like(f"%{cat}%") for cat in categories_list]))
+            query = session.query(arXiv).filter(or_(*[arXiv.categories.like(f"%{cat}%") for cat in categories_list]))
     else :
         query = session.query(arXiv) # Requête de base
 
@@ -247,7 +247,7 @@ def get_articles_by_category(category: str,page: int = 1,per_page: int = 10):
             raise ValueError(f"category {category} invalid, try one of these : {getValidCategories()}")
         else:
             # Filtrer sur les catégories spécifiées (ou dans l'une d'elles)
-            query = session.query(arXiv).filter(or_(*[arXiv.Categories.like(f"%{cat}%") for cat in categories_list]))
+            query = session.query(arXiv).filter(or_(*[arXiv.categories.like(f"%{cat}%") for cat in categories_list]))
     else:
         query = session.query(arXiv)  # Requête de base
 
@@ -291,7 +291,7 @@ def count_by_category(page: int = 1,per_page: int = 10):
     #parcourir chaque article et ajouter les sous-catégories à un dictionnaire
     for article in articles:
         # Enlever les caractères indésirables avant de diviser les catégories
-        categories_str = article.Categories.replace("'", "").replace("[", "").replace("]", "").replace(";", "")
+        categories_str = article.categories.replace("'", "").replace("[", "").replace("]", "").replace(";", "")
         # Diviser les catégories par des virgules
         categories = categories_str.split(',')
 
@@ -316,7 +316,7 @@ def delete_article(article_id: str):
     """
     Supprime un article à partir de son ID.
     """
-    # Vérifier si l'article existe déjà
+    # Vérifier si l'article existe
     existing_article = session.query(arXiv).filter(arXiv.Id == article_id).first()
     if not existing_article:
         raise HTTPException(status_code=404, detail=f"L'article avec l'ID {article_id} n'existe pas.")
@@ -350,12 +350,12 @@ def delete_all_articles():
 @manageErrors
 def update_article(
         article_id: str,
-        Title: str = Form(...),
-        Publication_Date: str = Form(...),
-        Update_Date: str = Form(...),
-        Authors: str = Form(...),
-        Categories: str = Form(...),
-        Summary: str = Form(...)
+        title: str = Form(...),
+        pub_date: str = Form(...),
+        update_date: str = Form(...),
+        authors: str = Form(...),
+        categories: str = Form(...),
+        summary: str = Form(...)
 ):
     """
     Met à jour un article existant à partir de son ID.
@@ -367,12 +367,12 @@ def update_article(
 
     try:
         # Mettre à jour les champs de l'article
-        existing_article.Title = Title
-        existing_article.Publication_Date = Publication_Date
-        existing_article.Update_Date = Update_Date
-        existing_article.Authors = Authors
-        existing_article.Categories = Categories
-        existing_article.Summary = Summary
+        existing_article.Title = title
+        existing_article.Publication_Date = pub_date
+        existing_article.Update_Date = update_date
+        existing_article.Authors = authors
+        existing_article.Categories = categories
+        existing_article.Summary = summary
 
         # Valider la transaction
         session.commit()

@@ -4,11 +4,11 @@ def formatArticles(query):
     for article in query:
 
         articles_list.append({"Id": article.Id,
-            "Title": article.Title,
-            "Publication_Date": article.Publication_Date,
-            "Update_Date": article.Update_Date,
-            "Authors": article.Authors,
-            "Categories": article.Categories,
-            "Summary": article.Summary
+            "Title": article.title,
+            "Publication_Date": article.pub_date,
+            "Update_Date": article.update_date,
+            "Authors": article.authors,
+            "Categories": article.categories,
+            "Summary": article.summary
         })
     return articles_list

@@ -1,5 +1,5 @@
 import requests
-import ArXivExtract
+from ArXivExtract import getFeed, feedToArticles
 import re
 import argparse
 
@@ -8,14 +8,15 @@ def initialize(nb: int):
     url = "http://127.0.0.1:8000/addarticle/"
 
     try:
-        articles_a_charger = ArXivExtract.getFeed(nb)
-        for article in ArXivExtract.feedToArticles(articles_a_charger):
+        articles_a_charger = getFeed(nb)
+        #print(articles_a_charger)
+        for article in feedToArticles(articles_a_charger):
             # simplifier l'id pour que ce ne soit plus un url
-            simple_id = article.id.split('/')[-1]
+            simple_id = article.Id.split('/')[-1]
             # convertir les auteurs en string
             authors = str([",".join(str(value) for value in author.values()) for author in article.authors])
             # convertir categories en string
-            categories = str([(dcat['term']) for dcat in article.secondary_cat])
+            categories = str([(dcat['term']) for dcat in article.categories])
             # traitement sur Title
             title = article.title.replace("\n ", "").replace("\r ", "").replace("\t ",
                                                                                 "")  # remplace \n, \t, etc. par des espaces
@@ -28,13 +29,14 @@ def initialize(nb: int):
             # Données à envoyer dans la requête
             data = {
                 'Id': simple_id,  # Utiliser l'id réel de l'article
-                'Title': title,  # Utiliser le titre réel
-                'Publication_Date': article.pub_date,  # Assurez-vous que c'est une chaîne de caractères
-                'Update_Date': article.update_date,  # Idem pour la date de mise à jour
-                'Authors': authors,  # Auteurs comme chaîne
-                'Categories': categories,  # Catégories comme chaîne
-                'Summary': summary  # Résumé nettoyé
+                'title': title,  # Utiliser le titre réel
+                'pub_date': article.pub_date,  # Assurez-vous que c'est une chaîne de caractères
+                'update_date': article.update_date,  # Idem pour la date de mise à jour
+                'authors': authors,  # Auteurs comme chaîne
+                'categories': categories,  # Catégories comme chaîne
+                'summary': summary  # Résumé nettoyé
             }
+            #print(data)
 
             # Effectuer la requête POST
             response = requests.post(url, data=data)
@@ -59,6 +61,7 @@ def nb_in_range(value):
         raise argparse.ArgumentTypeError(f"Le nombre doit être entre 1 et 199 (reçu : {ivalue}).")
     return ivalue
 
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Charge des articles depuis ArXiv.")
     parser.add_argument(
@@ -72,5 +75,3 @@ if __name__ == "__main__":
     # Appel de votre fonction d'initialisation avec la valeur validée
     initialize(args.nb)
 
-    # Appel de ta fonction d'initialisation avec la valeur validée
-    initialize(args.nb)

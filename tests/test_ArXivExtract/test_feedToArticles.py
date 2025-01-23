@@ -1,5 +1,7 @@
 from fastapi import HTTPException
 import pytest
+from streamlit import status
+
 from ArXivExtract import feedToArticles
 from Article import Article
 from tests.conftest import valid_feed
@@ -9,9 +11,8 @@ def test_feedToArticles():
     """
     teste le scénario normal
     """
-    feedTest=[]
-    feedTest.append(valid_feed())
-
+    feedTest=valid_feed()
+    
     articlesTest=feedToArticles(feedTest)
     assert isinstance(articlesTest, list)
     assert len(articlesTest) == 1

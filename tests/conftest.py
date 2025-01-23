@@ -1,5 +1,6 @@
 from time import struct_time
 from tests.test_helpers import Entry
+from Article import Article
 
 """
 Le fichier conftest.py est un emplacement spécial dans pytest 
@@ -34,5 +35,20 @@ def valid_feed():
                      {'title': 'pdf', 'href': 'http://arxiv.org/pdf/2501.13107v1', 'rel': 'related', 'type': 'application/pdf'}],
                 {'term': 'cs.CV', 'scheme': 'http://arxiv.org/schemas/atom'},
                 [{'term': 'cs.CV', 'scheme': 'http://arxiv.org/schemas/atom', 'label': None}])
-    return e
+    return [e]
+
+def valid_article():
+    article = Article(
+        Id="http://arxiv.org/abs/2501.10360v1",
+        title="FaceXBench: Evaluating Multimodal LLMs on Face Understanding",
+        pub_date="2025-01-17 18:59:55",
+        update_date="2025-01-17 18:59:55",
+        authors="['Kartik Narayan', 'Vibashan VS', 'Vishal M. Patel']",
+        categories="['cs.CV']",
+        summary= "TMultimodal Large Language Models (MLLMs) demonstrate impressive problem-solving abilities across a wide range of tasks and domains. However, their capacity for face understanding has not been systematically studied. To address this gap, we introduce FaceXBench, a comprehensive benchmark designed to evaluate MLLMs on complex face understanding tasks. FaceXBench includes 5,000 multimodal multiple-choice questions derived from 25 public datasets and a newly created dataset, FaceXAPI. These question...."
+
+    )
+    return article
+
+#print(valid_article())
 

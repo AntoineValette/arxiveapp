@@ -5,7 +5,7 @@ def test_article_init_simple():
     """
     scénario d'affichage d'un article par défaut
     """
-    article = Article(id="test_id")
+    article = Article(Id="test_id")
 
     expected_output = (
         f"Id : test_id\n"
@@ -13,8 +13,7 @@ def test_article_init_simple():
         f"Publication Date : 2000-01-01 00:00:00\n"
         f"Update Date : 2000-01-01 00:00:00\n"
         f"Authors : \n"
-        f"Primary Category : \n"
-        f"Secondary Categories : \n"
+        f"Categories : \n"
         f"Summary : ...\n"
     )
 
@@ -27,13 +26,12 @@ def test_article_str_articleModifieManuellement():
     (normalement, impossible en prod car la classe article n'est pas utilisée entre la base de données et l'app)
     """
     article = Article(
-        id="mon ID",
+        Id="mon ID",
         title="Titre",
         pub_date="2025-01-17 18:59:55",
         update_date="2025-01-17 18:59:55",
         authors='Dupont',
-        primary_cat="cs.CV",
-        secondary_cat='cs.CV, cs.ML',
+        categories='cs.CV, cs.ML',
         summary="""Mon résumé"""
     )
 
@@ -43,8 +41,7 @@ def test_article_str_articleModifieManuellement():
         f"Publication Date : 2025-01-17 18:59:55\n"
         f"Update Date : 2025-01-17 18:59:55\n"
         f"Authors : Dupont\n"
-        f"Primary Category : cs.CV\n"
-        f"Secondary Categories : cs.CV, cs.ML\n"
+        f"Categories : cs.CV, cs.ML\n"
         f"Summary : Mon résumé...\n"
     )
 
@@ -60,13 +57,12 @@ def test_article_str():
     authors = [Author(name='Kartik Narayan'), Author(name='Vibashan VS'), Author(name='Vishal M. Patel')]
 
     article = Article(
-        id="http://arxiv.org/abs/2501.10360v1",
+        Id="http://arxiv.org/abs/2501.10360v1",
         title="FaceXBench: Evaluating Multimodal LLMs on Face Understanding",
         pub_date="2025-01-17 18:59:55",
         update_date="2025-01-17 18:59:55",
         authors=authors,  # Liste d'objets Author
-        primary_cat="cs.CV",
-        secondary_cat=[{'term': 'cs.CV'}, {'term': 'cs.AI'}],
+        categories=[{'term': 'cs.CV'}, {'term': 'cs.AI'}],
         summary="""Multimodal Large Language Models (MLLMs) demonstrate impressive
         problem-solving abilities across a wide range of tasks and domains. However,
         their capacity for face understanding has not been systematically studied. To
@@ -84,8 +80,7 @@ def test_article_str():
         f"Publication Date : 2025-01-17 18:59:55\n"
         f"Update Date : 2025-01-17 18:59:55\n"
         f"Authors : Kartik Narayan, Vibashan VS, Vishal M. Patel\n"
-        f"Primary Category : cs.CV\n"
-        f"Secondary Categories : cs.CV, cs.AI\n"
+        f"Categories : cs.CV, cs.AI\n"
         f"Summary : {truncated_summary}\n"
     )
 

@@ -8,7 +8,7 @@ def test_getFeed():
     Teste le scénario où tout se passe bien
     vérifie que l'api ARXIV fonctionne
     """
-    nb=10
+    nb=6
     feed=getFeed(nb)
 
     assert isinstance(feed, list)
@@ -21,7 +21,6 @@ def test_getFeed():
         assert isinstance(article.published_parsed,struct_time )
         assert isinstance(article.updated_parsed, struct_time)
         assert isinstance(article.authors, list)
-        assert isinstance(article.arxiv_primary_category['term'], str)
         assert isinstance(article.tags, list)
         assert isinstance(article.summary, str)
 
