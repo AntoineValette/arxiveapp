@@ -1,6 +1,7 @@
 import requests
 import ArXivExtract
 import re
+import argparse
 
 def initialize(nb: int):
     # URL de ton API FastAPI local
@@ -59,9 +60,6 @@ def nb_in_range(value):
     return ivalue
 
 if __name__ == "__main__":
-    import argparse  # Assurez-vous d'importer argparse
-    # Définition de nb_in_range ici ou dans un autre module importé
-
     parser = argparse.ArgumentParser(description="Charge des articles depuis ArXiv.")
     parser.add_argument(
         "nb",

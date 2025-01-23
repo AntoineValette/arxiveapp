@@ -69,7 +69,7 @@ def printFeed(feed):
     articles=feedToArticles(feed)
     [print(article) for article in articles]
 
-feed=getFeed(1)
-feedToArticles(feed)
-printFeed(feed)
+#feed=getFeed(1)
+#feedToArticles(feed)
+#printFeed(feed)
 

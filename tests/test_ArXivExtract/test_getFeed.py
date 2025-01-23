@@ -1,9 +1,16 @@
 from ArXivExtract import getFeed
 from time import struct_time
+from unittest.mock import patch, MagicMock
 
 def test_getFeed():
+    '''
+    Teste le scénario où tout se passe bien
+    vérifie que l'api ARXIV fonctionne
+    '''
     nb=10
     feed=getFeed(nb)
+
+    assert get.call_count == nb
 
     assert isinstance(feed, list)
     assert len(feed) == nb

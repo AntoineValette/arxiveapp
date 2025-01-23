@@ -8,7 +8,7 @@ import subprocess
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
 from sqlalchemy import or_
-
+import requests
 from Query import formatArticles
 
 #if os.path.exists("AI.db"):
