@@ -22,7 +22,7 @@ def getFeed(nb: int):
         query_cat='search_query=cat:cs.AI+OR+cat:cs.CV+OR+cat:cs.LG'
             ##start et max
         query_param=f'&start=0&max_results={nb}'
-            ## sort by submittedDate descending
+            ##sort by submittedDate descending
         query_sort='&sortBy=submittedDate&sortOrder=descending'
 
         #construction de l'url de la requête

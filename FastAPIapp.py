@@ -63,10 +63,7 @@ def checkPages(f):
     @functools.wraps(f)
     def wrapper(*args, page: int = 1, per_page: int = 10, **kwargs):
         if page < 1 or per_page < 1:  # Vérification que page et per_page sont positifs
-            raise HTTPException(
-                status_code=422,
-                detail="Les paramètres 'page' et 'per_page' doivent être supérieurs ou égaux à 1."
-            )
+            raise HTTPException(status_code=422,detail="Les paramètres 'page' et 'per_page' doivent être supérieurs ou égaux à 1.")
         #renvoie fonction d'origine avec les arguments validés
         return f(*args, page=page, per_page=per_page, **kwargs)
     return wrapper
@@ -234,7 +231,7 @@ def get_articles(page: int = 1, per_page: int = 10, category: str = None):
         #check que toutes les catégories sont valides
         invalid_categories = [cat for cat in categories_list if cat not in getValidCategories()]
         if invalid_categories:
-            raise ValueError(f"category {category} invalid, try one of these : {getValidCategories()}")
+            raise HTTPException(status_code=400,detail=f"category {category} invalid, try one of these : {getValidCategories()}")
         else :
             #filtre sur les catégories spécifiées (ou dans l'une d'elles)
             query = session.query(arXiv).filter(or_(*[arXiv.categories.like(f"%{cat}%") for cat in categories_list]))
@@ -244,17 +241,17 @@ def get_articles(page: int = 1, per_page: int = 10, category: str = None):
     #pagination
     nbArticles = query.count()
     if nbArticles <= 0:
-        raise ValueError(f"No articles found for the specified page and filter. nbArticles = : {nbArticles}")
+        raise HTTPException(status_code=400, detail=f"No articles found for the specified page and filter. nbArticles = : {nbArticles}")
     pageMax = (nbArticles + per_page - 1) // per_page  # Nombre total de pages
     if page > pageMax:
-        raise ValueError(f"La page demandée est supérieure au nb de pages. Nb de pages : {pageMax}")
+        raise HTTPException(status_code=400,detail=f"La page demandée est supérieure au nb de pages. Nb de pages : {pageMax}")
 
     #récupération des articles paginés
     offset = (page - 1) * per_page
     paginatedArticles = query.offset(offset).limit(per_page).all()
 
     if not paginatedArticles: #just in case
-        raise ValueError("No articles found for the specified page and filter.")
+        raise HTTPException(status_code=400,detail="No articles found for the specified page and filter.")
 
 
     articles_list = formatArticles(paginatedArticles)
