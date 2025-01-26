@@ -57,7 +57,7 @@ Pour tester :
 ```bash
 curl -X GET curl -X GET http://127.0.0.1:8000/
 ```
-```http
+```url
 http://127.0.0.1:8000/
 ```
 
@@ -130,7 +130,7 @@ Pour tester:
 ```bash
 curl -X GET http://127.0.0.1:8000/articles/all
 ```
-```http
+```url
 http://127.0.0.1:8000/articles/all 
 ```
 
@@ -141,7 +141,7 @@ Pour tester:
 ```bash
 curl -X GET http://127.0.0.1:8000/article/mon_ID_à_rechercher # remplacer mon_ID_à_rechercher par un ID dans la table
 ```
-```http
+```url
 http://127.0.0.1:8000/article/identifiant # remplacer identifiant par un ID dans la table
 ```
 
@@ -152,7 +152,7 @@ Pour tester:
 ```bash
 curl -X GET http://127.0.0.1:8000/count_articles
 ```
-```http
+```url
 http://127.0.0.1:8000/count_articles
 ```
 
@@ -163,7 +163,7 @@ Pour tester:
 ```bash
 curl -X GET http://127.0.0.1:8000/categories/
 ```
-```http
+```url
 http://127.0.0.1:8000/categories/
 ```
 
@@ -181,10 +181,10 @@ curl -X GET http://127.0.0.1:8000/articles/
 ```bash
 curl -X GET "http://127.0.0.1:8000/articles/?page=5&per_page=10&category=cs.AI,cs.LG" # ATTENTION aux " "
 ```
-```http
+```url
 http://127.0.0.1:8000/articles/
 ```
-```http
+```url
 http://127.0.0.1:8000/articles/?page=5&per_page=10&category=cs.AI,cs.LG
 ```
 
@@ -195,6 +195,6 @@ Pour tester:
 ```bash
 curl -X GET http://127.0.0.1:8000/count_by_category
 ```
-```http
+```url
 http://127.0.0.1:8000/count_by_category
 ```
