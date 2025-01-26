@@ -41,17 +41,16 @@ logger = logging.getLogger(__name__)
 
 
 def manageErrors(f):
-    """Decorateur pour gestion les exceptions dans les routes"""
     @functools.wraps(f)
     def function(*args, **kwargs):
         try:
-            #appel la fonction originale
             return f(*args, **kwargs)
+        except HTTPException as he:
+            # Si c'est déjà une HTTPException, on la relance inchangée
+            raise he
         except Exception as e:
-            #Log de l'erreur pour diagnostic
+            # Ici on gère toute autre exception inattendue
             logger.error(f"Erreur lors de l'exécution de {f.__name__} avec args={args}, kwargs={kwargs}. Détails : {e}")
-
-            #exception HTTP standard avec un message clair
             raise HTTPException(
                 status_code=500,
                 detail=f"Une erreur interne s'est produite : {str(e)}"
@@ -117,7 +116,7 @@ def add_article(Id: str = Form(...),
 
     except Exception as e:
         session.rollback()  # Annuler la transaction en cas d'erreur
-        raise HTTPException(status_code=400, detail=f"Erreur lors de l'ajout de l'article: {str(e)}")
+        raise HTTPException(status_code=400, detail=f"{str(e)}")
 
 @app.get("/articles/all")
 @manageErrors
@@ -141,8 +140,11 @@ def get_articles_all():
 @manageErrors
 def count_articles():
     """Retourne le nombre d'articles dans la base de données"""
-    nbArticles=session.query(arXiv).count()
-    return {"nb articles extraits de arXiv": nbArticles}
+    try:
+        nbArticles=session.query(arXiv).count()
+        return {"nb articles extraits de arXiv": nbArticles}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"0 articles dans la base")
 
 
 #on va chercher les catégories valides pour la suite
@@ -176,7 +178,10 @@ def get_categories():
     route qui renvoie le résultat de la fonction getValidCategories,
     ce qui correspond aux catégories auxquelles les artciles dans la base de données sont rattachées
     """
-    return getValidCategories()
+    if len(getValidCategories()) == 0:
+        return "il n'y a aucune catégorie disponible. Etes-vous sur d'avoir correctment renseigné les articles?"
+    else:
+        return getValidCategories()
 
 
 @app.get("/article/{identifiant}")
@@ -189,25 +194,22 @@ def get_article_by_id( identifiant: str):
     - http://127.0.0.1:8000/article/?id=http://arxiv.org/abs/2501.13107v1
     """
     #print(identifiant)
-    query=[]
     try:
         # Recherche de l'article avec l'ID
-        query.append(session.query(arXiv).filter(arXiv.Id == identifiant).first())
+        article=(session.query(arXiv).filter(arXiv.Id == identifiant).first())
 
-        if not query:
-            raise HTTPException(status_code=404, detail=f"Aucun article trouvé avec l'ID {identifiant}.")
+        if not article:
+            raise HTTPException(status_code=400, detail=f"Aucun article trouvé avec l'ID {identifiant}.")
 
         # Mise en forme de l'article
-        article = formatArticles(query)
+        article = formatArticles([article])
 
         return article
 
+
     except HTTPException as he:
-        # Propager les exceptions HTTP directement
+        #propager les exceptions HTTP
         raise he
-    except Exception as e:
-        # Gérer les autres exceptions
-        raise HTTPException(status_code=500, detail=f"Erreur lors de la récupération de l'article: {str(e)}")
 
 
 @app.get("/articles/")
@@ -354,12 +356,12 @@ def update_article(
 
     try:
         #mis à jour les champs de l'article
-        existing_article.Title = title
-        existing_article.Publication_Date = pub_date
-        existing_article.Update_Date = update_date
-        existing_article.Authors = authors
-        existing_article.Categories = categories
-        existing_article.Summary = summary
+        existing_article.title = title
+        existing_article.pub_date = pub_date
+        existing_article.update_date = update_date
+        existing_article.authors = authors
+        existing_article.categories = categories
+        existing_article.summary = summary
 
         #valider la transaction
         session.commit()
