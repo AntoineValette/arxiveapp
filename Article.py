@@ -1,4 +1,7 @@
 class Article:
+    """
+    classe Article, utile pour manipuler les articles issues de ArXiv
+    """
     def __init__(self, Id,
                  title="",
                  pub_date='2000-01-01 00:00:00',
@@ -15,7 +18,9 @@ class Article:
         self.summary = summary
 
     def __str__(self):
-        '''Affiche les différentes infos d'un article'''
+        """
+        Affiche les différentes infos d'un article
+        """
         s = f"Id : {self.Id}\n"
         s += f"Title : {self.title}\n"
         s += f"Publication Date : {self.pub_date}\n"

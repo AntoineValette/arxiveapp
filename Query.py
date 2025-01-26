@@ -1,5 +1,7 @@
 def formatArticles(query):
-    """Retourne une liste d'articles sous une forme structurée (JSON) et propre."""
+    """
+    Retourne une liste d'articles sous une forme structurée (JSON) et propre
+    """
     articles_list = []
     for article in query:
 

@@ -81,15 +81,17 @@ def root():
 
 @app.post("/addarticle/")
 @manageErrors
-def add_article(
-    Id: str = Form(...),
-    title: str = Form(...),
-    pub_date: str = Form(...),  # Date sous forme de string
-    update_date: str = Form(...),      # Date sous forme de string
-    authors: str = Form(...),
-    categories: str = Form(...),
-    summary: str = Form(...)
+def add_article(Id: str = Form(...),
+                title: str = Form(...),
+                pub_date: str = Form(...),
+                update_date: str = Form(...),
+                authors: str = Form(...),
+                categories: str = Form(...),
+                summary: str = Form(...)
     ):
+    """
+    permet d'ajouter un article (dont les attributs sont en paramètres) à la table arXiv
+    """
     try:
         # Vérifier si l'article existe déjà
         existing_article = session.query(arXiv).filter(arXiv.Id == Id).first()
@@ -120,8 +122,10 @@ def add_article(
 @app.get("/articles/all")
 @manageErrors
 def get_articles_all():
-    """Retourne tous les articles sans pagination
-    CONSEIL : télécharger une extension JSON Viewer sur le navigateur"""
+    """
+    Retourne tous les articles sans pagination
+    CONSEIL : télécharger une extension JSON Viewer sur le navigateur
+    """
     #requête pour récupérer les articles
     query=session.query(arXiv).order_by(arXiv.Id)
     articles = formatArticles(query)
@@ -143,6 +147,9 @@ def count_articles():
 
 #on va chercher les catégories valides pour la suite
 def getValidCategories():
+    """
+    retourne la liste des catégories auxquelles les articles dans la table arXiv appartiennent
+    """
     # on récupère tous les articles avec leurs catégories sous forme de liste
     articles = session.query(arXiv).all()
 
@@ -153,7 +160,7 @@ def getValidCategories():
     for article in articles:
         # Enlever les caractères indésirables avant de diviser les catégories
         categories_str = article.categories.replace("'", "").replace("[", "").replace("]", "").replace(";", "").replace(" ","")
-        # Diviser les catégories par des virgules
+        #sépare les catégories par des virgules
         catEntry=categories_str.split(',')
 
         for cat in catEntry:
@@ -165,13 +172,50 @@ def getValidCategories():
 @app.get("/categories/")
 @manageErrors
 def get_categories():
+    """
+    route qui renvoie le résultat de la fonction getValidCategories,
+    ce qui correspond aux catégories auxquelles les artciles dans la base de données sont rattachées
+    """
     return getValidCategories()
+
+
+@app.get("/article/{identifiant}")
+@manageErrors
+def get_article_by_id( identifiant: str):
+    """
+    Retourne un article spécifique en fonction de l'ID fourni en tant que paramètre de requête.
+
+    ## Exemple de requête :
+    - http://127.0.0.1:8000/article/?id=http://arxiv.org/abs/2501.13107v1
+    """
+    #print(identifiant)
+    query=[]
+    try:
+        # Recherche de l'article avec l'ID
+        query.append(session.query(arXiv).filter(arXiv.Id == identifiant).first())
+
+        if not query:
+            raise HTTPException(status_code=404, detail=f"Aucun article trouvé avec l'ID {identifiant}.")
+
+        # Mise en forme de l'article
+        article = formatArticles(query)
+
+        return article
+
+    except HTTPException as he:
+        # Propager les exceptions HTTP directement
+        raise he
+    except Exception as e:
+        # Gérer les autres exceptions
+        raise HTTPException(status_code=500, detail=f"Erreur lors de la récupération de l'article: {str(e)}")
+
 
 @app.get("/articles/")
 @manageErrors
 @checkPages
 def get_articles(page: int = 1, per_page: int = 10, category: str = None):
-    """Retourne les articles avec pagination :
+    """
+    Retourne les articles avec pagination :
     - page : numéro de la page (1 par défaut)
     - per_page : nombre d'articles par page (10 par défaut)
     - category : catégorie(s) à filtrer (facultatif, séparées par des virgules)
@@ -180,21 +224,22 @@ def get_articles(page: int = 1, per_page: int = 10, category: str = None):
                   http://127.0.0.1:8000/articles/?page=2&per_page=5&category=cs.AI,cs.CV
     """
 
+    #verifier catégorie valide
     if category:
-        # Si plusieurs catégories sont spécifiées, les séparer et les nettoyer
+        #si plusieurs catégories sont spécifiées, les séparer et les nettoyer
         categories_list = [cat.strip() for cat in category.split(',')]
 
-        # Vérification que toutes les catégories sont valides
+        #check que toutes les catégories sont valides
         invalid_categories = [cat for cat in categories_list if cat not in getValidCategories()]
         if invalid_categories:
             raise ValueError(f"category {category} invalid, try one of these : {getValidCategories()}")
         else :
-            # Filtrer sur les catégories spécifiées (ou dans l'une d'elles)
+            #filtre sur les catégories spécifiées (ou dans l'une d'elles)
             query = session.query(arXiv).filter(or_(*[arXiv.categories.like(f"%{cat}%") for cat in categories_list]))
     else :
         query = session.query(arXiv) # Requête de base
 
-    # Pagination
+    #pagination
     nbArticles = query.count()
     if nbArticles <= 0:
         raise ValueError(f"No articles found for the specified page and filter. nbArticles = : {nbArticles}")
@@ -202,17 +247,15 @@ def get_articles(page: int = 1, per_page: int = 10, category: str = None):
     if page > pageMax:
         raise ValueError(f"La page demandée est supérieure au nb de pages. Nb de pages : {pageMax}")
 
-    # Récupération des articles paginés
+    #récupération des articles paginés
     offset = (page - 1) * per_page
     paginatedArticles = query.offset(offset).limit(per_page).all()
 
     if not paginatedArticles: #just in case
         raise ValueError("No articles found for the specified page and filter.")
 
-    # Utilisation de formatArticles pour structurer les articles
-    articles_list = formatArticles(paginatedArticles)
 
-    # Retourner les articles avec infos de pagination
+    articles_list = formatArticles(paginatedArticles)
     return {
         "total_articles": nbArticles,
         "current_page": page,
@@ -221,61 +264,6 @@ def get_articles(page: int = 1, per_page: int = 10, category: str = None):
         "total_pages": pageMax,  # Calcul du nombre total de pages
         "articles": articles_list,
     }
-
-
-@app.get("/articles/{category}")
-@manageErrors
-@checkPages
-def get_articles_by_category(category: str,page: int = 1,per_page: int = 10):
-    """Retourne les articles avec pagination pour une catégorie spécifique :
-    - category : catégorie à filtrer (obligatoire dans l'URL)
-    - page : numéro de la page (1 par défaut)
-    - per_page : nombre d'articles par page (10 par défaut)
-
-    pour tester  : http://127.0.0.1:8000/articles/cs.AI?page=1&per_page=10
-                   http://127.0.0.1:8000/articles/cs.AI,cs.CV?page=2&per_page=5
-    """
-
-    #verifier catégorie valide
-    if category:
-        # Si plusieurs catégories sont spécifiées, les séparer et les nettoyer
-        categories_list = [cat.strip() for cat in category.split(',')]
-
-        # Vérification que toutes les catégories sont valides
-        invalid_categories = [cat for cat in categories_list if cat not in getValidCategories()]
-        if invalid_categories:
-            raise ValueError(f"category {category} invalid, try one of these : {getValidCategories()}")
-        else:
-            # Filtrer sur les catégories spécifiées (ou dans l'une d'elles)
-            query = session.query(arXiv).filter(or_(*[arXiv.categories.like(f"%{cat}%") for cat in categories_list]))
-    else:
-        query = session.query(arXiv)  # Requête de base
-
-    #pagination
-    nbArticles = query.count()
-    pageMax = (nbArticles + per_page - 1) // per_page  # Nombre total de pages
-    if page > pageMax:
-        raise ValueError("La page demandée est supérieure au nb de pages.")
-
-    #Récupération des articles paginés
-    offset = (page - 1) * per_page
-    paginatedArticles = query.offset(offset).limit(per_page).all()
-    if not paginatedArticles:
-        return {"message": "No articles found for the specified page and filter."}
-
-    #Utilisation de formatArticles pour structurer les articles
-    articles_list = formatArticles(paginatedArticles)
-
-    #Retourner les articles avec infos de pagination
-    return {
-        "total_articles": nbArticles,
-        "current_page": page,
-        "per_page": per_page,
-        "categories": category,
-        "total_pages": pageMax,
-        "articles": articles_list,
-    }
-
 
 @app.get("/count_by_category")
 @manageErrors
@@ -295,7 +283,7 @@ def count_by_category(page: int = 1,per_page: int = 10):
         # Diviser les catégories par des virgules
         categories = categories_str.split(',')
 
-        # Traiter chaque catégorie
+        #traitement de chaque catégorie
         for category in categories:
             category = category.strip()  #enleve les espaces inutiles
             if category in getValidCategories():  # Vérifier si la catégorie est valide
@@ -304,10 +292,9 @@ def count_by_category(page: int = 1,per_page: int = 10):
                 else:
                     category_count[category] = 1
 
-    # Formatage des résultats dans une liste de dictionnaires
+    #mise en forme des résultats dans une liste de dictionnaires
     result = [{"category": category, "article_count": count} for category, count in category_count.items()]
 
-    # Retourner les résultats
     return {"categories": result}
 
 @app.delete("/deletearticles/{article_id}")
@@ -316,13 +303,13 @@ def delete_article(article_id: str):
     """
     Supprime un article à partir de son ID.
     """
-    # Vérifier si l'article existe
+    #vérifier si l'article existe
     existing_article = session.query(arXiv).filter(arXiv.Id == article_id).first()
     if not existing_article:
         raise HTTPException(status_code=404, detail=f"L'article avec l'ID {article_id} n'existe pas.")
 
     try:
-        # Supprimer l'article de la session
+        #supprime l'article de la session
         session.delete(existing_article)
         session.commit()
         return {"message": f"Article avec l'ID {article_id} supprimé avec succès."}
@@ -337,7 +324,7 @@ def delete_all_articles():
     Supprime tous les articles de la base.
     """
     try:
-        # Supprime tous les enregistrements de la table arXiv
+        #supprime tous les enregistrements de la table arXiv
         deleted_count = session.query(arXiv).delete(synchronize_session=False)
         session.commit()
         return {"message": f"{deleted_count} articles supprimés avec succès."}
@@ -360,13 +347,13 @@ def update_article(
     """
     Met à jour un article existant à partir de son ID.
     """
-    # Rechercher l'article existant par ID
+    #recherche l'article existant par ID
     existing_article = session.query(arXiv).filter(arXiv.Id == article_id).first()
     if not existing_article:
         raise HTTPException(status_code=404, detail=f"L'article avec l'ID {article_id} n'existe pas.")
 
     try:
-        # Mettre à jour les champs de l'article
+        #mis à jour les champs de l'article
         existing_article.Title = title
         existing_article.Publication_Date = pub_date
         existing_article.Update_Date = update_date
@@ -374,7 +361,7 @@ def update_article(
         existing_article.Categories = categories
         existing_article.Summary = summary
 
-        # Valider la transaction
+        #valider la transaction
         session.commit()
         return {"message": f"Article avec l'ID {article_id} mis à jour avec succès."}
     except Exception as e:

@@ -4,7 +4,9 @@ from Article import Article
 
 
 def test_formatArticles():
-    #un exemple de query à mettre en forme
+    """
+    teste le fonctionnement normal de formatArticles()
+    """
     query = [valid_article(),Article("mon_ID_de_test")]
 
     expected_output =[
@@ -32,8 +34,11 @@ def test_formatArticles():
     assert output == expected_output
 
 def test_formatArticles_empty():
-        query = []
-        expected_output = []
-        output = formatArticles(query)
-        assert output == expected_output
+    """
+    teste le fonctionnement de formatArticles() si la query en paramètre est vide
+    """
+    query = []
+    expected_output = []
+    output = formatArticles(query)
+    assert output == expected_output
 

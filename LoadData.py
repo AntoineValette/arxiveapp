@@ -4,6 +4,10 @@ import re
 import argparse
 
 def initialize(nb: int):
+    """
+    permet de charger des documents dans la base de données arXiv en appelant le endpoint POST de l'app
+    à lancer quand l'app est active (uvicorn FastAPIapp:app)
+    """
     # URL de ton API FastAPI local
     url = "http://127.0.0.1:8000/addarticle/"
 
@@ -63,6 +67,9 @@ def nb_in_range(value):
 
 
 if __name__ == "__main__":
+    """
+    Permet d'executer initialize directement depuis le terminal
+    """
     parser = argparse.ArgumentParser(description="Charge des articles depuis ArXiv.")
     parser.add_argument(
         "nb",

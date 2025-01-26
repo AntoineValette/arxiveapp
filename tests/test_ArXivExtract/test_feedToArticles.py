@@ -12,7 +12,7 @@ def test_feedToArticles():
     teste le scénario normal
     """
     feedTest=valid_feed()
-    
+
     articlesTest=feedToArticles(feedTest)
     assert isinstance(articlesTest, list)
     assert len(articlesTest) == 1

@@ -9,8 +9,10 @@ from time  import struct_time
 
 def getFeed(nb: int):
     if 0<nb<200:
-        '''renvoie une liste de nb dictionnaires des papiers de recherche sur
-        l'IA, le computer vision et le machine learning issue de arXiv.org'''
+        """
+        renvoie une liste de nb dictionnaires des papiers de recherche sur
+        l'IA, le computer vision et le machine learning issue de arXiv.org
+        """
 
         #Base de l'url pour la requete
         base_url = 'http://export.arxiv.org/api/query?'
@@ -42,7 +44,9 @@ def getFeed(nb: int):
 
 
 def feedToArticles(feed):
-    '''renvoie une liste d'articles contenue dans la feed'''
+    """
+    renvoie une liste d'articles contenue dans la feed
+    """
     articles =[]
     try:
         for entry in feed :
@@ -50,10 +54,10 @@ def feedToArticles(feed):
             publishedDate = datetime.fromtimestamp(mktime(entry.published_parsed))
             updateDate = datetime.fromtimestamp(mktime(entry.updated_parsed))
 
-            a = Article(entry.id,
+            a = Article(entry.id, # laisser id en miniscule
                         entry.title,
-                        publishedDate,  #(publishedDate),
-                        updateDate,  #(updateDate),
+                        publishedDate,
+                        updateDate,
                         entry.authors,
                         entry.tags,
                         entry.summary)
@@ -67,7 +71,9 @@ def feedToArticles(feed):
 
 
 def printFeed(feed):
-    '''print les différentes infos de chaque document de la feed en argument'''
+    """
+    affiche les différentes infos de chaque document de la feed en argument
+    """
     try:
         articles=feedToArticles(feed)
         [print(article) for article in articles]
@@ -76,4 +82,4 @@ def printFeed(feed):
         raise HTTPException(status_code=404, detail=f"la feed n'est pas au bon format. Erreur : {e}")
 
 
-getFeed(1)
+#getFeed(1)
