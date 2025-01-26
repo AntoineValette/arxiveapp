@@ -1,6 +1,8 @@
 # Projet ArXivApp
 
-ArXivApp est une application FastAPI qui permet de gérer des articles extraits d’ArXiv. Elle inclut des endpoints pour ajouter, récupérer, mettre à jour et supprimer des articles dans une base de données SQLite. Le projet comprend également des scripts pour initialiser la base de données et charger des articles à partir du flux ArXiv.
+ArXivApp est une application FastAPI qui permet de gérer des articles extraits d’ArXiv. 
+Elle inclut des endpoints pour ajouter, récupérer, mettre à jour et supprimer des articles dans une base de données SQLite. 
+Le projet comprend également des scripts pour initialiser la base de données et charger des articles à partir du flux ArXiv.
 
 ![Architecture de ce projet](/Sch%C3%A9ma_arXiv_app.drawio.png?raw=true "Architecture de ce projet")
 
@@ -53,7 +55,10 @@ Retourne un simple message “hello world”.
 
 Pour tester : 
 ```bash
-curl -X GET http://127.0.0.1:8000/articles/all
+curl -X GET curl -X GET http://127.0.0.1:8000/
+```
+```http
+http://127.0.0.1:8000/
 ```
 
 ## Gestion des articles
@@ -72,14 +77,14 @@ Les champs sont attendus en tant que données de formulaire :
 Pour tester: 
 ```bash
 curl -X POST http://127.0.0.1:8000/addarticle/ \
-     -H "Content-Type: application/x-www-form-urlencoded" \
-     -d "Id=http://arxiv.org/abs/1234.56789v1" \
-     -d "Title=Test Article" \
-     -d "Publication_Date=2025-01-01" \
-     -d "Update_Date=2025-01-02" \
-     -d "Authors=['Author One', 'Author Two']" \
-     -d "Categories=['cs.AI', 'cs.LG']" \
-     -d "Summary=This is a test article summary."
+-H "Content-Type: application/x-www-form-urlencoded" \
+-d "Id=mon_ID_test" \
+-d "title=High-Quality Diffusion Models" \
+-d "pub_date=2025-01-22" \
+-d "update_date=2025-01-23" \
+-d "authors=John Doe, Jane Smith" \
+-d "categories=cs.AI, cs.CV" \
+-d "summary=This is a summary of the article."
 ```
 
 ### PUT /updatearticle/{article_id}
@@ -88,7 +93,14 @@ Attends les mêmes champs que pour l’ajout en tant que formulaire.
 
 Pour tester: 
 ```bash
-	curl
+curl -X PUT http://127.0.0.1:8000/updatearticle/article_id \ 
+-H "Content-Type: application/x-www-form-urlencoded" \
+-d "title=Updated Title" \
+-d "pub_date=2025-01-22" \
+-d "update_date=2025-01-23" \
+-d "authors=John Doe, Jane Smith" \
+-d "categories=cs.AI, cs.CV" \
+-d "summary=This is the updated summary of the article."
 ```
 
 ### DELETE /deletearticles/{article_id}
@@ -96,7 +108,7 @@ Supprime un article spécifique à partir de son article_id.
 
 Pour tester: 
 ```bash
-	curl
+curl -X DELETE http://127.0.0.1:8000/deletearticles/article_id # remplacer article_id par un ID dans la table
 ```
 
 ### DELETE /deleteall/
@@ -104,17 +116,33 @@ Supprime tous les articles de la base de données.
 
 Pour tester: 
 ```bash
-	curl
+curl -X DELETE http://127.0.0.1:8000/deleteall/
 ```
 
 ## Récupération des articles
+
+**CONSEIL : pour visualiser les requêtes GET, télécharger une extension JSON Viewer sur le navigateur**
 
 ### GET /articles/all
 Retourne tous les articles sans pagination.
 
 Pour tester: 
 ```bash
-	curl
+curl -X GET http://127.0.0.1:8000/articles/all
+```
+```http
+http://127.0.0.1:8000/articles/all 
+```
+
+### GET /article/{identifiant}
+Retourne un article spécifique en fonction de l'ID fourni en tant que paramètre de requête.
+
+Pour tester:
+```bash
+curl -X GET http://127.0.0.1:8000/article/mon_ID_à_rechercher # remplacer mon_ID_à_rechercher par un ID dans la table
+```
+```http
+http://127.0.0.1:8000/article/identifiant # remplacer identifiant par un ID dans la table
 ```
 
 ### GET /count_articles
@@ -122,7 +150,10 @@ Retourne le nombre total d’articles dans la base de données.
 
 Pour tester: 
 ```bash
-	curl
+curl -X GET http://127.0.0.1:8000/count_articles
+```
+```http
+http://127.0.0.1:8000/count_articles
 ```
 
 ### GET /categories/
@@ -130,7 +161,10 @@ Retourne la liste des catégories valides des articles existants.
 
 Pour tester: 
 ```bash
-	curl
+curl -X GET http://127.0.0.1:8000/categories/
+```
+```http
+http://127.0.0.1:8000/categories/
 ```
 
 ### GET /articles/
@@ -142,20 +176,16 @@ Paramètres query :
 
 Pour tester: 
 ```bash
-	curl
+curl -X GET http://127.0.0.1:8000/articles/
 ```
-
-### GET /articles/{category}
-Retourne les articles pour une ou plusieurs catégories spécifiques avec pagination.
-Paramètres d’URL :
-	•	{category} : une ou plusieurs catégories séparées par une virgule
-Query parameters :
-	•	page (par défaut 1)
-	•	per_page (par défaut 10)
-
-Pour tester: 
 ```bash
-	curl
+curl -X GET "http://127.0.0.1:8000/articles/?page=5&per_page=10&category=cs.AI,cs.LG" # ATTENTION aux " "
+```
+```http
+http://127.0.0.1:8000/articles/
+```
+```http
+http://127.0.0.1:8000/articles/?page=5&per_page=10&category=cs.AI,cs.LG
 ```
 
 ### GET /count_by_category
@@ -163,5 +193,8 @@ Retourne le nombre d’articles par catégorie.
 
 Pour tester: 
 ```bash
-	curl
+curl -X GET http://127.0.0.1:8000/count_by_category
+```
+```http
+http://127.0.0.1:8000/count_by_category
 ```
