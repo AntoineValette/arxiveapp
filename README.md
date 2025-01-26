@@ -50,7 +50,7 @@ python loadData2.py 100 #charge 100 documents les plus récents de ArXiv
 # Endpoints API
 
 ## Racine
-GET /
+### GET /
 Retourne un simple message “hello world”.
 
 Pour tester : 
@@ -59,64 +59,6 @@ curl -X GET curl -X GET http://127.0.0.1:8000/
 ```
 ```url
 http://127.0.0.1:8000/
-```
-
-## Gestion des articles
-
-### POST /addarticle/
-Ajoute un nouvel article.
-Les champs sont attendus en tant que données de formulaire :
-	•	Id
-	•	Title
-	•	Publication_Date
-	•	Update_Date
-	•	Authors
-	•	Categories
-	•	Summary
-
-Pour tester: 
-```bash
-curl -X POST http://127.0.0.1:8000/addarticle/ \
--H "Content-Type: application/x-www-form-urlencoded" \
--d "Id=mon_ID_test" \
--d "title=High-Quality Diffusion Models" \
--d "pub_date=2025-01-22" \
--d "update_date=2025-01-23" \
--d "authors=John Doe, Jane Smith" \
--d "categories=cs.AI, cs.CV" \
--d "summary=This is a summary of the article."
-```
-
-### PUT /updatearticle/{article_id}
-Met à jour un article existant identifié par article_id.
-Attends les mêmes champs que pour l’ajout en tant que formulaire.
-
-Pour tester: 
-```bash
-curl -X PUT http://127.0.0.1:8000/updatearticle/article_id \ 
--H "Content-Type: application/x-www-form-urlencoded" \
--d "title=Updated Title" \
--d "pub_date=2025-01-22" \
--d "update_date=2025-01-23" \
--d "authors=John Doe, Jane Smith" \
--d "categories=cs.AI, cs.CV" \
--d "summary=This is the updated summary of the article."
-```
-
-### DELETE /deletearticles/{article_id}
-Supprime un article spécifique à partir de son article_id.
-
-Pour tester: 
-```bash
-curl -X DELETE http://127.0.0.1:8000/deletearticles/article_id # remplacer article_id par un ID dans la table
-```
-
-### DELETE /deleteall/
-Supprime tous les articles de la base de données.
-
-Pour tester: 
-```bash
-curl -X DELETE http://127.0.0.1:8000/deleteall/
 ```
 
 ## Récupération des articles
@@ -197,4 +139,62 @@ curl -X GET http://127.0.0.1:8000/count_by_category
 ```
 ```url
 http://127.0.0.1:8000/count_by_category
+```
+
+## Gestion des articles
+
+### POST /addarticle/
+Ajoute un nouvel article.
+Les champs sont attendus en tant que données de formulaire :
+	•	Id
+	•	Title
+	•	Publication_Date
+	•	Update_Date
+	•	Authors
+	•	Categories
+	•	Summary
+
+Pour tester: 
+```bash
+curl -X POST http://127.0.0.1:8000/addarticle/ \
+-H "Content-Type: application/x-www-form-urlencoded" \
+-d "Id=mon_ID_test" \
+-d "title=High-Quality Diffusion Models" \
+-d "pub_date=2025-01-22" \
+-d "update_date=2025-01-23" \
+-d "authors=John Doe, Jane Smith" \
+-d "categories=cs.AI, cs.CV" \
+-d "summary=This is a summary of the article."
+```
+
+### PUT /updatearticle/{article_id}
+Met à jour un article existant identifié par article_id.
+Attends les mêmes champs que pour l’ajout en tant que formulaire.
+
+Pour tester: 
+```bash
+curl -X PUT http://127.0.0.1:8000/updatearticle/article_id \ 
+-H "Content-Type: application/x-www-form-urlencoded" \
+-d "title=Updated Title" \
+-d "pub_date=2025-01-22" \
+-d "update_date=2025-01-23" \
+-d "authors=John Doe, Jane Smith" \
+-d "categories=cs.AI, cs.CV" \
+-d "summary=This is the updated summary of the article."
+```
+
+### DELETE /deletearticles/{article_id}
+Supprime un article spécifique à partir de son article_id.
+
+Pour tester: 
+```bash
+curl -X DELETE http://127.0.0.1:8000/deletearticles/article_id # remplacer article_id par un ID dans la table
+```
+
+### DELETE /deleteall/
+Supprime tous les articles de la base de données.
+
+Pour tester: 
+```bash
+curl -X DELETE http://127.0.0.1:8000/deleteall/
 ```
