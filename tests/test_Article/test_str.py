@@ -1,5 +1,6 @@
 from Article import Article
 
+
 def test_article_init_simple():
     """
     scénario d'affichage d'un article par défaut
@@ -28,9 +29,9 @@ def test_article_str_():
         title="Titre",
         pub_date="2025-01-17 18:59:55",
         update_date="2025-01-17 18:59:55",
-        authors='Dupont',
-        categories='cs.CV, cs.ML',
-        summary="""Mon résumé"""
+        authors="Dupont",
+        categories="cs.CV, cs.ML",
+        summary="""Mon résumé""",
     )
 
     expected_output = (
@@ -44,6 +45,3 @@ def test_article_str_():
     )
 
     assert str(article) == expected_output
-
-
-

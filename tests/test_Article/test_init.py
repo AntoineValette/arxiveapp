@@ -1,7 +1,8 @@
 from Article import Article
 
+
 def test_article_type_validation():
-    """"
+    """ "
     vérifie les types  et les valeurs des attributs d'un article par défaut
     """
     article = Article(Id="test_id")
@@ -25,7 +26,7 @@ def test_article_type_validation():
 
 def test_article_custom_values():
     """
-     Créer un article avec des valeurs spécifiques
+    Créer un article avec des valeurs spécifiques
     """
 
     # le but est de tester la Classe Article, donc on 'utilise pas valid_article()
@@ -42,25 +43,26 @@ their capacity for face understanding has not been systematically studied. To
 address this gap, we introduce FaceXBench, a comprehensive benchmark designed
 to evaluate MLLMs on complex face understanding tasks. FaceXBench includes
 5,000 multimodal multiple-choice questions derived from 25 public datasets and
-a newly created dataset, FaceXAPI. These question...."""
+a newly created dataset, FaceXAPI. These question....""",
     )
 
     # Vérifier les valeurs
     assert article.Id == "http://arxiv.org/abs/2501.10360v1"
-    assert article.title == "FaceXBench: Evaluating Multimodal LLMs on Face Understanding"
+    assert (
+        article.title == "FaceXBench: Evaluating Multimodal LLMs on Face Understanding"
+    )
     assert article.pub_date == "2025-01-17 18:59:55"
     assert article.update_date == "2025-01-17 18:59:55"
     assert article.authors == "['Kartik Narayan', 'Vibashan VS', 'Vishal M. Patel']"
-    #assert article.primary_cat == "cs.CV"
+    # assert article.primary_cat == "cs.CV"
     assert article.categories == "['cs.CV']"
-    assert article.summary == """TMultimodal Large Language Models (MLLMs) demonstrate impressive
+    assert (
+        article.summary
+        == """TMultimodal Large Language Models (MLLMs) demonstrate impressive
 problem-solving abilities across a wide range of tasks and domains. However,
 their capacity for face understanding has not been systematically studied. To
 address this gap, we introduce FaceXBench, a comprehensive benchmark designed
 to evaluate MLLMs on complex face understanding tasks. FaceXBench includes
 5,000 multimodal multiple-choice questions derived from 25 public datasets and
 a newly created dataset, FaceXAPI. These question...."""
-
-
-
-
+    )

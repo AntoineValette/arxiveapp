@@ -1,5 +1,6 @@
 import pytest
 from fastapi import HTTPException
+
 from FastAPIapp import manageErrors
 
 
@@ -8,10 +9,12 @@ def func_success():
     """fonction qui réussit sans lever d'exception"""
     return "Succès"
 
+
 @manageErrors
 def func_raise_http_exception():
     """fonction qui lève une HTTPException"""
     raise HTTPException(status_code=400, detail="Exception HTTP levée")
+
 
 @manageErrors
 def func_raise_generic_exception():
@@ -20,6 +23,7 @@ def func_raise_generic_exception():
 
 
 # ------------- Tests ------------- #
+
 
 def test_func_success():
     """Test que la fonction réussit et retourne le bon résultat."""
@@ -49,4 +53,3 @@ def test_func_raise_generic_exception(caplog):
 
     # Vérifier que le message d'erreur a été loggé
     assert "Erreur lors de l'exécution de func_raise_generic_exception" in caplog.text
-

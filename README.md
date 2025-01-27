@@ -59,7 +59,7 @@ Retourne un simple message “hello world”.
 
 Pour tester : 
 ```bash
-curl -X GET curl -X GET http://127.0.0.1:8000/
+curl -X GET http://127.0.0.1:8000
 ```
 ```url
 http://127.0.0.1:8000/
@@ -74,7 +74,7 @@ Retourne tous les articles sans pagination.
 
 Pour tester: 
 ```bash
-curl -X GET http://127.0.0.1:8000/articles/all
+curl -X GET http://127.0.0.1:8000/articles/all | python -m json.tool
 ```
 ```url
 http://127.0.0.1:8000/articles/all 
@@ -85,7 +85,7 @@ Retourne un article spécifique en fonction de l'ID fourni en tant que paramètr
 
 Pour tester:
 ```bash
-curl -X GET http://127.0.0.1:8000/article/mon_ID_à_rechercher # remplacer mon_ID_à_rechercher par un ID dans la table
+curl -X GET http://127.0.0.1:8000/article/mon_ID_à_rechercher | python -m json.tool # remplacer mon_ID_à_rechercher par un ID dans la table
 ```
 ```url
 http://127.0.0.1:8000/article/identifiant # remplacer identifiant par un ID dans la table
@@ -107,7 +107,7 @@ Retourne la liste des catégories valides des articles existants.
 
 Pour tester: 
 ```bash
-curl -X GET http://127.0.0.1:8000/categories/
+curl -X GET http://127.0.0.1:8000/categories/ | python -m json.tool
 ```
 ```url
 http://127.0.0.1:8000/categories/
@@ -123,10 +123,10 @@ En cas de plusieurs catégories, il y aura tous les articles qui appartiennent �
 
 Pour tester: 
 ```bash
-curl -X GET http://127.0.0.1:8000/articles/
+curl -X GET http://127.0.0.1:8000/articles/ | python -m json.tool
 ```
 ```bash
-curl -X GET "http://127.0.0.1:8000/articles/?page=5&per_page=10&category=cs.AI,cs.LG" # ATTENTION aux " "
+curl -X GET "http://127.0.0.1:8000/articles/?page=1&per_page=10&category=cs.AI,cs.LG" | python -m json.tool # ATTENTION aux " "
 ```
 ```url
 http://127.0.0.1:8000/articles/
@@ -140,7 +140,7 @@ Retourne le nombre d’articles par catégorie.
 
 Pour tester: 
 ```bash
-curl -X GET http://127.0.0.1:8000/count_by_category
+curl -X GET http://127.0.0.1:8000/count_by_category | python -m json.tool
 ```
 ```url
 http://127.0.0.1:8000/count_by_category
@@ -178,14 +178,13 @@ Attends les mêmes champs que pour l’ajout en tant que formulaire.
 
 Pour tester: 
 ```bash
-curl -X PUT http://127.0.0.1:8000/updatearticle/article_id \ 
--H "Content-Type: application/x-www-form-urlencoded" \
--d "title=Updated Title" \
--d "pub_date=2025-01-22" \
--d "update_date=2025-01-23" \
--d "authors=John Doe, Jane Smith" \
--d "categories=cs.AI, cs.CV" \
--d "summary=This is the updated summary of the article."
+curl -X PUT "http://127.0.0.1:8000/updatearticle/mon_ID_test" \
+-F "title=Nouvel Titre de l'Article" \
+-F "pub_date=2025-01-01" \
+-F "update_date=2025-01-02" \
+-F "authors=Alice Dupont, Bob Martin" \
+-F "categories=cs.AI, cs.CV" \
+-F "summary=Ceci est le résumé mis à jour de l'article."
 ```
 
 ### DELETE /deletearticles/{article_id}
@@ -231,14 +230,22 @@ But :
 	- assurer de la cohérence des noms de variables.
 	- identifier de syntaxes incorrectes ou de constructions de code non optimales.
 
-## Ruff
+## ruff
 ```bash
 ruff check .
 ```
 
-## Pylint
+## pylint
 ```bash
 pylint .
 ```
 
-## 
+## other
+J'ai aussi utiliser black et isort. 
+```bash
+black .  
+```
+```bash
+isort .  
+```
+

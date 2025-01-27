@@ -1,5 +1,8 @@
-from unittest.mock import patch, MagicMock
-from LoadData import initialize  # Assurez-vous que LoadData.py est dans le chemin d'importation
+from unittest.mock import MagicMock, patch
+
+from LoadData import (
+    initialize,
+)  # Assurez-vous que LoadData.py est dans le chemin d'importation
 from tests.conftest import valid_feed  # Importez la fonction valid_feed
 
 
@@ -10,7 +13,9 @@ def test_initialize_success(mock_getFeed, mock_post, capsys):
     Teste le scénario où tout se passe bien (code 200).
     """
     # Arrange
-    mock_getFeed.return_value = valid_feed()  # Utiliser valid_feed au lieu de "raw_feed"
+    mock_getFeed.return_value = (
+        valid_feed()
+    )  # Utiliser valid_feed au lieu de "raw_feed"
 
     # Simule la réponse de requests.post
     mock_response = MagicMock()
@@ -35,10 +40,16 @@ def test_initialize_success(mock_getFeed, mock_post, capsys):
 
     # Vérifier les données envoyées
     assert data_sent["Id"] == "2501.13107v1"  # Depuis valid_feed()
-    assert data_sent["title"] == "Accelerate High-Quality Diffusion Models with Inner Loop Feedback"
+    assert (
+        data_sent["title"]
+        == "Accelerate High-Quality Diffusion Models with Inner Loop Feedback"
+    )
     assert data_sent["pub_date"] == "2025-01-22 18:59:58"
     assert data_sent["update_date"] == "2025-01-22 18:59:58"
-    assert data_sent["authors"] == "['Matthew Gwilliam', 'Han Cai', 'Di Wu', 'Abhinav Shrivastava', 'Zhiyu Cheng']"
+    assert (
+        data_sent["authors"]
+        == "['Matthew Gwilliam', 'Han Cai', 'Di Wu', 'Abhinav Shrivastava', 'Zhiyu Cheng']"
+    )
     assert data_sent["categories"] == "['cs.CV']"
     assert data_sent["summary"] == "summary"
 
@@ -53,7 +64,9 @@ def test_initialize_post_failure(mock_getFeed, mock_post, capsys):
     Teste le scénario où la requête POST échoue (code != 200).
     """
     # Arrange
-    mock_getFeed.return_value = valid_feed()  # Utiliser valid_feed au lieu de "raw_feed"
+    mock_getFeed.return_value = (
+        valid_feed()
+    )  # Utiliser valid_feed au lieu de "raw_feed"
 
     # Simule une réponse de requête POST échouée
     mock_response = MagicMock()
@@ -73,4 +86,3 @@ def test_initialize_post_failure(mock_getFeed, mock_post, capsys):
 
     # Vérifier la sortie imprimée
     assert captured.out == "Erreur: 400, Bad Request\n"
-

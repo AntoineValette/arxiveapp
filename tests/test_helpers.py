@@ -3,9 +3,28 @@ class Entry:
     classe créée pour simuler une entry d'une feed
     réutilisable  dans plusieurs fichiers de test sans créer de dépendances directes entre les fichiers de test
     """
-    def __init__(self, id, guidislink, link, updated, updated_parsed, published, published_parsed, title,
-                   title_detail, summary, summary_detail, authors, author_detail, author, arxiv_comment,
-                   links, arxiv_primary_category, tags):
+
+    def __init__(
+        self,
+        id,
+        guidislink,
+        link,
+        updated,
+        updated_parsed,
+        published,
+        published_parsed,
+        title,
+        title_detail,
+        summary,
+        summary_detail,
+        authors,
+        author_detail,
+        author,
+        arxiv_comment,
+        links,
+        arxiv_primary_category,
+        tags,
+    ):
         self.id = id
         self.guidislink = guidislink
         self.link = link
@@ -25,10 +44,11 @@ class Entry:
         self.arxiv_primary_category = arxiv_primary_category
         self.tags = tags
 
+
 """
 class Author:
 """
-   # classe créée pour le dernier test
+# classe créée pour le dernier test
 """
     def __init__(self, name):
         self.name = name
