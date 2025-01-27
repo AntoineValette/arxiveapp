@@ -1,16 +1,10 @@
-import pytest
 from fastapi.testclient import TestClient
-from sympy.integrals.meijerint_doc import category
-
 from FastAPIapp import app, session
-from Modele_Table_ArXiv import arXiv
-import uuid
-
-from tests.conftest import valid_article
+from Modele_Table_ArXiv import ArXiv
 
 client = TestClient(app)
 #client.delete("/deleteall/") #nettoyage de la table de test
-session.query(arXiv).delete(synchronize_session=False) # nettoyage de la table de test
+session.query(ArXiv).delete(synchronize_session=False) # nettoyage de la table de test
 
 id1 = "ID_test"
 data1 = {
@@ -52,7 +46,7 @@ def test_add_article_unique_id():
     assert response.json() == {"message": "Article ajouté avec succès"}
 
     # Vérifier dans la DB
-    article_db = session.query(arXiv).filter_by(Id=id1).first()
+    article_db = session.query(ArXiv).filter_by(Id=id1).first()
     assert article_db is not None
     assert article_db.title == "Titre Test Unique"
 
@@ -93,7 +87,7 @@ def test_count_articles():
     assert data["nb articles extraits de arXiv"] == 1
 
 def test_count_articles_empty():
-    session.query(arXiv).delete(synchronize_session=False) # nettoyage de la table de test
+    session.query(ArXiv).delete(synchronize_session=False) # nettoyage de la table de test
     response2 = client.get("/count_articles")
     data = response2.json()
     assert response2.status_code == 200
@@ -115,7 +109,7 @@ def test_get_categories():
     assert "cs.LG" in data
 
 def test_get_categories_not_found():
-    session.query(arXiv).delete(synchronize_session=False)  # nettoyage de la table de test
+    session.query(ArXiv).delete(synchronize_session=False)  # nettoyage de la table de test
     response = client.get("/categories/")
     assert response.status_code == 200
     data = response.json()
@@ -218,7 +212,7 @@ def test_update_article():
     assert f"Article avec l'ID {id1} mis à jour avec succès." in res_json["message"]
 
     # Vérifier en base
-    article_db = session.query(arXiv).filter_by(Id=f"{id1}").first()
+    article_db = session.query(ArXiv).filter_by(Id=f"{id1}").first()
     assert article_db.title == "Titre Mis à Jour"
     assert article_db.categories == "cs.CV"
 
@@ -246,7 +240,7 @@ def test_delete_article():
     assert response.json() == {'message': f"Article avec l'ID {id1} supprimé avec succès."}
 
     # Vérifier en base
-    article_db = session.query(arXiv).filter_by(Id=f"{id1}").first()
+    article_db = session.query(ArXiv).filter_by(Id=f"{id1}").first()
     assert article_db is None
 
 def test_delete_article_not_found():
@@ -264,7 +258,7 @@ def test_delete_all_articles():
     assert response.json() == {'message': "1 articles supprimés avec succès."}
 
     # Vérifier en base
-    count = session.query(arXiv).count()
+    count = session.query(ArXiv).count()
     assert count == 0
 
 def test_delete_all_articles_empty():

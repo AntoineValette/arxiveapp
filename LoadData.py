@@ -13,22 +13,19 @@ def initialize(nb: int):
 
     try:
         articles_a_charger = getFeed(nb)
-        #print(articles_a_charger)
         for article in feedToArticles(articles_a_charger):
             # simplifier l'id pour que ce ne soit plus un url
             simple_id = article.Id.split('/')[-1]
             # convertir les auteurs en string
-            authors = str([",".join(str(value) for value in author.values()) for author in article.authors])
+            #authors = str([",".join(str(value) for value in author.values()) for author in article.authors])
             # convertir categories en string
-            categories = str([(dcat['term']) for dcat in article.categories])
+            #categories = str([(dcat['term']) for dcat in article.categories])
             # traitement sur Title
-            title = article.title.replace("\n ", "").replace("\r ", "").replace("\t ",
-                                                                                "")  # remplace \n, \t, etc. par des espaces
+            title = article.title.replace("\n ", "").replace("\r ", "").replace("\t ","")  # remplace \n, \t, etc. par des espaces
             # traitement sur  le résumé
             summary = re.sub(r'\\[nrt]', ' ', article.summary)  # remplace \n, \t, etc. par des espaces
             summary = summary.replace("\\", "")  # supprime les barres obliques inverses
             summary = re.sub(r'\s+', ' ', summary)  # remplace plusieurs espaces par un seul
-
 
             # Données à envoyer dans la requête
             data = {
@@ -36,11 +33,10 @@ def initialize(nb: int):
                 'title': title,  # Utiliser le titre réel
                 'pub_date': article.pub_date,  # Assurez-vous que c'est une chaîne de caractères
                 'update_date': article.update_date,  # Idem pour la date de mise à jour
-                'authors': authors,  # Auteurs comme chaîne
-                'categories': categories,  # Catégories comme chaîne
+                'authors': article.authors,  # Auteurs comme chaîne
+                'categories': article.categories,  # Catégories comme chaîne
                 'summary': summary  # Résumé nettoyé
             }
-            #print(data)
 
             # Effectuer la requête POST
             response = requests.post(url, data=data)
@@ -81,4 +77,8 @@ if __name__ == "__main__":
 
     # Appel de votre fonction d'initialisation avec la valeur validée
     initialize(args.nb)
+
+
+
+
 

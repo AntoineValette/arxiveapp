@@ -1,3 +1,4 @@
+
 class Article:
     """
     classe Article, utile pour manipuler les articles issues de ArXiv
@@ -25,13 +26,14 @@ class Article:
         s += f"Title : {self.title}\n"
         s += f"Publication Date : {self.pub_date}\n"
         s += f"Update Date : {self.update_date}\n"
-        try:
-            s += f"Authors : {', '.join(author.name for author in self.authors)}\n"
-        except:
-            s += f"Authors : {self.authors}\n"
-        try:
-            s += f"Categories : {', '.join(cat['term'] for cat in self.categories)}\n"
-        except:
-            s += f"Categories : {self.categories}\n"
+        #if type (self.):
+        #    s += f"Authors : {', '.join(author['name'] for author in self.authors)}\n"
+        #except exception:
+        s += f"Authors : {self.authors}\n"
+        #try:
+           # s += f"Categories : {', '.join(cat['term'] for cat in self.categories)}\n"
+       # except exception:
+        s += f"Categories : {self.categories}\n"
         s += f"Summary : {self.summary[:500]}...\n"  # extrait du résumé
         return s
+

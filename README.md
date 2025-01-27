@@ -16,9 +16,9 @@ Le projet comprend également des scripts pour initialiser la base de données e
 
   [Racine](#racine)
 
-  [Gestion des articles](#gestion-des-articles)
-
   [Récupération des articles](#récupération-des-articles)
+
+  [Gestion des articles](#gestion-des-articles)
   
 
 # Installation
@@ -115,6 +115,7 @@ Paramètres query :
 	•	page (par défaut 1)
 	•	per_page (par défaut 10)
 	•	category (optionnel, une ou plusieurs catégories séparées par des virgules)
+En cas de plusieurs catégories, il y aura tous les articles qui appartiennent à au moins une catégorie. 
 
 Pour tester: 
 ```bash

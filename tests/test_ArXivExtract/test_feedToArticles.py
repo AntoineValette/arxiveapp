@@ -1,6 +1,5 @@
 from fastapi import HTTPException
 import pytest
-from streamlit import status
 
 from ArXivExtract import feedToArticles
 from Article import Article
