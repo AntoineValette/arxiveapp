@@ -1,3 +1,11 @@
+"""
+LoadData Module
+===================
+
+Ce module est responsable du chargement des articles dans la base.
+Il peut être utilisé directemment en ligne de commande
+"""
+
 import argparse
 import re
 
@@ -17,24 +25,12 @@ def initialize(nb: int):
     try:
         articles_a_charger = getFeed(nb)
         for article in feedToArticles(articles_a_charger):
-            # simplifier l'id pour que ce ne soit plus un url
-            simple_id = article.Id.split("/")[-1]
-            # convertir les auteurs en string
-            # authors = str([",".join(str(value) for value in author.values()) for author in article.authors])
-            # convertir categories en string
-            # categories = str([(dcat['term']) for dcat in article.categories])
-            # traitement sur Title
-            title = (
-                article.title.replace("\n ", "").replace("\r ", "").replace("\t ", "")
-            )  # remplace \n, \t, etc. par des espaces
+            simple_id = article.Id.split("/")[-1] # simplifier l'id pour que ce ne soit plus un url
+            title = ( article.title.replace("\n ", "").replace("\r ", "").replace("\t ", ""))  # remplace \n, \t, etc. par des espaces
             # traitement sur  le résumé
-            summary = re.sub(
-                r"\\[nrt]", " ", article.summary
-            )  # remplace \n, \t, etc. par des espaces
+            summary = re.sub(r"\\[nrt]", " ", article.summary) # remplace \n, \t, etc. par des espaces
             summary = summary.replace("\\", "")  # supprime les barres obliques inverses
-            summary = re.sub(
-                r"\s+", " ", summary
-            )  # remplace plusieurs espaces par un seul
+            summary = re.sub( r"\s+", " ", summary)  # remplace plusieurs espaces par un seul
 
             # Données à envoyer dans la requête
             data = {
@@ -66,7 +62,7 @@ def nb_in_range(value):
         ivalue = int(value)
     except ValueError:
         raise argparse.ArgumentTypeError(f"'{value}' n'est pas un entier valide.")
-    if not (1 <= ivalue <= 199):
+    if not 1 <= ivalue <= 199:
         raise argparse.ArgumentTypeError(
             f"Le nombre doit être entre 1 et 199 (reçu : {ivalue})."
         )

@@ -1,3 +1,10 @@
+"""
+Modele_Table_ArXiv Module
+===================
+
+Ce module stocke le modèle de la table ArXiv
+"""
+
 from typing import Optional
 
 from sqlalchemy import Column, String

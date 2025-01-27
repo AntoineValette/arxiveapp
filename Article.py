@@ -1,3 +1,8 @@
+"""
+Classe Article
+"""
+
+
 class Article:
     """
     classe Article, utile pour manipuler les articles issues de ArXiv

@@ -1,3 +1,11 @@
+"""
+FastAPIapp Module
+===================
+
+Ce module est responsable de toute l'app, c-a-d de tous les endpoints
+NB : je n'ai pas réussi à le factoriser dans plusieurs fichiers
+"""
+
 import functools
 import logging
 import os
