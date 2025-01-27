@@ -19,6 +19,10 @@ Le projet comprend également des scripts pour initialiser la base de données e
   [Récupération des articles](#récupération-des-articles)
 
   [Gestion des articles](#gestion-des-articles)
+
+[Tests](...)
+
+[Linters](...)
   
 
 # Installation
@@ -199,3 +203,42 @@ Pour tester:
 ```bash
 curl -X DELETE http://127.0.0.1:8000/deleteall/
 ```
+
+# Tests
+
+## pytest
+Pytest est un framework de test en Python qui permet d’écrire des tests. 
+Les différents tests sont situés dans le dossier tests/
+
+```bash
+pytest -cov .
+```
+
+## mypy
+But : 
+	- vérifier l’intégrité des annotations de types dans le code, 
+	- assurer que les types des variables, fonctions, et classes sont utilisés correctement
+	- détecter les incompatibilités de types.
+
+```bash
+mypy .
+```
+
+# Linters 
+But : 
+	- détecter d’importations inutilisées.
+	- vérifier de la longueur des lignes.
+	- assurer de la cohérence des noms de variables.
+	- identifier de syntaxes incorrectes ou de constructions de code non optimales.
+
+## Ruff
+```bash
+ruff check .
+```
+
+## Pylint
+```bash
+pylint .
+```
+
+## 

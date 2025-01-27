@@ -30,17 +30,17 @@ def test_feedToArticles_Empty():
     assert len(articles) == 0
 
 
-def test_feedToArticles_Exception(capsys):
+def test_feedToArticles_Exception():
     """
-    teste le scénario où il y aurait une exception car feed invalide
+    Teste le scénario où il y aurait une exception car feed invalide
     """
+    #feed invalide
     invalid_feed=['test', 404, {'bug':"je suis un bug"}]
 
-    #check qu'une HTTPException est levée
+    # Vérifier qu'une HTTPException est levée
     with pytest.raises(HTTPException) as exc_info:
         feedToArticles(invalid_feed)
 
-    #assertions
+    # Assertions
     assert exc_info.value.status_code == 404
     assert "la feed n'est pas convertible en liste d'articles" in exc_info.value.detail
-    assert "Erreur :" in exc_info.value.detail

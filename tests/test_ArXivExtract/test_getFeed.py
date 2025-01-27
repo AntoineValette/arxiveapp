@@ -1,3 +1,5 @@
+import  pytest
+from fastapi import HTTPException
 from ArXivExtract import getFeed
 from time import struct_time
 import requests
@@ -46,29 +48,36 @@ def test_getFeed_valeurs_extremes():
 @patch("ArXivExtract.feedparser.parse")
 def test_getFeed_exception(mock_parse, mock_get, capsys):
     """
-    teste scénario où requests.get lève une exception
+    Teste le scénario où requests.get lève une exception de connexion
     """
+    # Configurer le mock pour lever une ConnectionError
     mock_get.side_effect = requests.exceptions.ConnectionError("Failed to connect")
 
-    nb=10
-    feed = getFeed(nb)
+    nb = 10
 
-    # 3. Assertions
+    # Vérifier qu'une HTTPException est levée
+    with pytest.raises(HTTPException) as exc_info:
+        feed = getFeed(nb)
+
+    # Assertions sur l'exception levée
+    assert exc_info.value.status_code == 500
+    assert "Erreur inattendue avec GetFeed" in exc_info.value.detail
+
+    # Vérifier que requests.get a été appelé avec l'URL correcte
     expected_url = (
         'http://export.arxiv.org/api/query?'
         'search_query=cat:cs.AI+OR+cat:cs.CV+OR+cat:cs.LG&'
         f'start=0&max_results={nb}&sortBy=submittedDate&sortOrder=descending'
     )
+    mock_get.assert_called_once_with(expected_url, timeout=60)
 
-    mock_get.assert_called_once_with(expected_url)
+    # Vérifier que feedparser.parse n'a pas été appelé
     mock_parse.assert_not_called()
 
-    #l'error est imprimée
+    # Vérifier que l'erreur a été imprimée (si applicable)
     captured = capsys.readouterr().out
-    assert "Erreur lors du traitement des articles: Failed to connect" in captured
+    #assert "Erreur avec URL de l'api ArXiv" in captured
 
-    #check que la fonction retourne None
-    assert feed is None
 
 
 

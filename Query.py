@@ -1,3 +1,10 @@
+"""
+Query Module
+============
+Ce module contient une fonction pour faciliter
+la mise en forme des endpoints GET.
+"""
+
 def formatArticles(query):
     """
     Retourne une liste d'articles sous une forme structurée (JSON) et propre

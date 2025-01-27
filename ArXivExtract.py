@@ -1,17 +1,29 @@
-import requests
-import feedparser
+"""
+ArXivExtract Module
+===================
+
+Ce module est responsable de l'extraction, du traitement et de la gestion des articles
+provenant du flux RSS/Atom d'ArXiv. Il inclut des fonctionnalités pour récupérer les
+données, les parser, et les afficher
+"""
+
+
 from datetime import datetime
 from time import mktime
-from Article import Article
+import requests
+import feedparser
 from fastapi import HTTPException
+from requests.exceptions import HTTPError, Timeout, RequestException
+
+from Article import Article
 
 
 def getFeed(nb: int):
+    """
+    renvoie une liste de nb dictionnaires des papiers de recherche sur
+    l'IA, le computer vision et le machine learning issue de arXiv.org
+    """
     if 0<nb<200:
-        """
-        renvoie une liste de nb dictionnaires des papiers de recherche sur
-        l'IA, le computer vision et le machine learning issue de arXiv.org
-        """
         #print(f"nb: {nb}")
 
         #Base de l'url pour la requete
@@ -30,15 +42,15 @@ def getFeed(nb: int):
 
         try :
             # effectuer la requete avec le package requests
-            r = requests.get(url)
+            r = requests.get(url, timeout=60) #timeout en secondes
+            r.raise_for_status()
 
             #parsing avec le package feedparser
             feed = feedparser.parse(r.content)
 
             return feed.entries
         except Exception as e:
-            print(f"Erreur lors du traitement des articles: {str(e)}")
-            return None
+            raise HTTPException(status_code=500, detail="Erreur inattendue avec GetFeed") from e
     else :
         return getFeed(1) #valeur par défaut
 
@@ -50,13 +62,22 @@ def feedToArticles(feed):
     articles =[]
     try:
         for entry in feed :
+            if not hasattr(entry, 'id'):
+                raise HTTPException(status_code=404, detail="la feed n'est pas convertible en liste d'articles : 'id' manquant")
+            if not hasattr(entry, 'published_parsed'):
+                raise HTTPException(status_code=404, detail="la feed n'est pas convertible en liste d'articles : 'published_parsed' manquant")
+            if not hasattr(entry, 'updated_parsed'):
+                raise HTTPException(status_code=404, detail="la feed n'est pas convertible en liste d'articles : 'updated_parsed' manquant")
+
             #transformation des dates
             publishedDate = str(datetime.fromtimestamp(mktime(entry.published_parsed)))
             updateDate = str(datetime.fromtimestamp(mktime(entry.updated_parsed)))
             list_authors=[]
-            [list_authors.append(str(author['name'])) for author in entry.authors]
+            for author in entry.authors:
+                list_authors.append(str(author['name']))
             list_cats=[]
-            [list_cats.append(str(cat['term'])) for cat in entry.tags]
+            for cat in entry.tags:
+                list_cats.append(str(cat['term']))
 
             a = Article(entry.id, # laisser id en miniscule
                         entry.title,
@@ -69,9 +90,9 @@ def feedToArticles(feed):
             articles.append(a)
             #print(a)
         return articles
-    except Exception as e:
+    except RequestException as e:
         #print(e)
-        raise HTTPException(status_code=404, detail=f"la feed n'est pas convertible en liste d'articles. Erreur : {e}")
+        raise HTTPException(status_code=404, detail=f"{str(e)}") from e
 
 
 def printFeed(feed):
@@ -83,7 +104,7 @@ def printFeed(feed):
         [print(article) for article in articles]
     except Exception as e:
         print(e)
-        raise HTTPException(status_code=404, detail=f"la feed n'est pas au bon format. Erreur : {e}")
+        raise HTTPException(status_code=404, detail=f"la feed n'est pas au bon format. Erreur : {e}") from e
 
 
-#print(getFeed(1))
+#print(feedToArticles(getFeed(1)))
