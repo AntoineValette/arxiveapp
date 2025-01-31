@@ -14,15 +14,17 @@ Le projet comprend également des scripts pour initialiser la base de données e
 
 [Endpoints API](#endpoints-API)
 
-  [Racine](#racine)
+	[Racine](#racine)
 
-  [Récupération des articles](#récupération-des-articles)
+	[Récupération des articles](#récupération-des-articles)
 
-  [Gestion des articles](#gestion-des-articles)
+	[Gestion des articles](#gestion-des-articles)
 
 [Tests](...)
 
 [Linters](...)
+
+[Auto-critique](...)
   
 
 # Installation
@@ -255,11 +257,8 @@ isort .
 # Auto-critique
 Un point d'amélioration réside dans la taille (nb de lignes) de FastAPIapp.py
 Je n'arrivais pas à faire fonctionner mon app après avoir essayé une répartition des endpoints dans plusieurs fichiers.
-Cet échec m'aura au moins permis d'utiliser des nouvelles fonctionalités de git pour rétablir mon travail.
+J'aurais tout de même appris à utiliser des fonctionalités de git pour revenir en arrière.
 
 On peut faire la même remarque pour test_FastAPIapp.py
-
-Le choix de stocker tout sous forme de string est aussi questionnable. 
-Etant donné que je ne fais que de l'affichage, cela se justifie. 
 
 
