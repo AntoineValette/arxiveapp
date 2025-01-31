@@ -53,7 +53,7 @@ uvicorn FastAPIapp:app --reload --host 127.0.0.1 --port 8000
 
 2. Depuis une deuxième fenêtre de terminal, depuis le même dossier, charger des données dans la base : 
 ```bash
-python loadData2.py 10 #charge 10 documents les plus récents de ArXiv
+python LoadData.py 100 #charge 100 documents les plus récents de ArXiv
 ```
 
 # Endpoints API
