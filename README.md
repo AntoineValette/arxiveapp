@@ -10,7 +10,7 @@ Le projet comprend également des scripts pour initialiser la base de données e
 # Table des matières
 [Installation](#installation)
 
-[Lancement de l’application](#lancement-de-l’application)
+[Lancement de l’application](#lancement-application)
 
 [Endpoints API](#endpoints-API)
 
@@ -45,7 +45,7 @@ source venv/bin/activate  # Linux/macOS
 pip install -r requirements.txt
 ```
     
-# Lancement de l’application
+# Lancement application
 1.	Depuis le terminal, lancer le serveur FastAPI en mode développement avec auto-reload :
 ```bash
 uvicorn FastAPIapp:app --reload --host 127.0.0.1 --port 8000
