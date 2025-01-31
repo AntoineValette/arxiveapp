@@ -14,17 +14,17 @@ Le projet comprend également des scripts pour initialiser la base de données e
 
 [Endpoints API](#endpoints-API)
 
-	[Racine](#racine)
+  [Racine](#racine)
+  
+  [Récupération des articles](#récupération-des-articles)
 
-	[Récupération des articles](#récupération-des-articles)
+  [Gestion des articles](#gestion-des-articles)
 
-	[Gestion des articles](#gestion-des-articles)
+[Tests](#tests)
 
-[Tests](...)
+[Linters](#linters)
 
-[Linters](...)
-
-[Auto-critique](...)
+[Auto-critique](#auto-critique)
   
 
 # Installation
