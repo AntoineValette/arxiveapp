@@ -4,7 +4,7 @@ ArXivApp est une application FastAPI qui permet de gérer des articles extraits 
 Elle inclut des endpoints pour ajouter, récupérer, mettre à jour et supprimer des articles dans une base de données SQLite. 
 Le projet comprend également des scripts pour initialiser la base de données et charger des articles à partir du flux ArXiv.
 
-![Architecture de ce projet](/schema.png?raw=true "Architecture de ce projet")
+![Architecture de ce projet](/other/schema.png?raw=true "Architecture de ce projet")
 
 
 # Table des matières
@@ -26,29 +26,32 @@ Le projet comprend également des scripts pour initialiser la base de données e
   
 
 # Installation
-1.	Clone le dépôt :
+1.	Cloner le dépôt : https://gitlab-student.centralesupelec.fr/antoine.valette/arxiveapp.git
 ```bash
-git clone <URL_DU_REPO>
-cd nom_du_projet    
+git clone https://gitlab-student.centralesupelec.fr/antoine.valette/arxiveapp.git
+cd arxiveapp    
 ```
-2.	Crée et active un environnement virtuel :
+
+2.	Créer et activer un environnement virtuel :
 ```bash
 python -m venv venv
 source venv/bin/activate  # Linux/macOS
 ```
-3.	Installe les dépendances :
+
+3.	Installer les dépendances :
 ```bash
 pip install -r requirements.txt
 ```
     
 # Lancement de l’application
-1.	Depuis la terminal, lancer le serveur FastAPI en mode développement avec auto-reload :
+1.	Depuis le terminal, lancer le serveur FastAPI en mode développement avec auto-reload :
 ```bash
 uvicorn FastAPIapp:app --reload --host 127.0.0.1 --port 8000
 ```
-2. Depuis une deuxième fenêtre de terminal, charger des données dans la base : 
+
+2. Depuis une deuxième fenêtre de terminal, depuis le même dossier, charger des données dans la base : 
 ```bash
-python loadData2.py 100 #charge 100 documents les plus récents de ArXiv
+python loadData2.py 10 #charge 10 documents les plus récents de ArXiv
 ```
 
 # Endpoints API
