@@ -219,40 +219,22 @@ pytest -cov .
 ```
 
 ## mypy
-But : 
-	- vérifier l’intégrité des annotations de types dans le code, 
-	- assurer que les types des variables, fonctions, et classes sont utilisés correctement
-	- détecter les incompatibilités de types.
+Mypy est un framework qui permet de vérifier l’intégrité des annotations de types dans le code, d'assurer que les types des variables, fonctions, et classes sont utilisés correctement, et de détecter les incompatibilités de types.
 
 ```bash
 mypy --config-file other/mypy.ini .
 ```
 
 # Linters 
-But : 
-	- détecter d’importations inutilisées.
-	- vérifier de la longueur des lignes.
-	- assurer de la cohérence des noms de variables.
-	- identifier de syntaxes incorrectes ou de constructions de code non optimales.
+Le but des linters est de: détecter d’importations inutilisées, vérifier de la longueur des lignes, assurer de la cohérence des noms de variables ou encore identifier de syntaxes incorrectes ou de constructions de code non optimales.
 
 ## ruff
 ```bash
 ruff check .
 ```
 
-## pylint
-```bash
-pylint .
-```
-
 ## other
-J'ai aussi utiliser black et isort. 
-```bash
-black .  
-```
-```bash
-isort .  
-```
+J'ai aussi utiliser black et isort.
 
 # Auto-critique
 Un point d'amélioration réside dans la taille (nb de lignes) de FastAPIapp.py
